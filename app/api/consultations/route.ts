@@ -5,7 +5,7 @@ const schema=z.object({
  name:z.string().trim().min(2).max(100),
  phone:z.string().trim().min(8).max(30),
  birthDate:z.string().min(10).max(10),
- guardianPhone:z.string().trim().max(30).optional().or(z.literal("")),
+ guardianPhone:z.string().trim().min(8).max(30).optional().or(z.literal("")),
  guardianConsent:z.boolean().optional(),
  goal:z.string().trim().min(2).max(120),
  dietaryNotes:z.string().trim().max(700).optional().or(z.literal("")),
@@ -15,7 +15,7 @@ const schema=z.object({
  language:z.enum(["fa","en"]).default("fa"),
  privacyConsent:z.literal(true)
 });
-function ageAt(birth:Date){const now=new Date();let age=now.getFullYear()-birth.getFullYear();const month=now.getMonth()-birth.getMonth();if(month<0||(month===0&&now.getDate()<birth.getDate()))age--;return age;}
+function ageAt(birth:Date){const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-").map(Number);const by=birth.getUTCFullYear(),bm=birth.getUTCMonth()+1,bd=birth.getUTCDate();let age=today[0]-by;if(today[1]<bm||(today[1]===bm&&today[2]<bd))age--;return age;}
 export async function POST(request:Request){
  const parsed=schema.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return NextResponse.json({error:"اطلاعات فرم کامل یا معتبر نیست."},{status:400});
