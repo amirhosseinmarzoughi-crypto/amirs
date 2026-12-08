@@ -1,7 +1,7 @@
 name: TANORA scheduled news ingestion
 on:
   schedule:
-    - cron: "0 */4 * * *"
+    - cron: "15 */3 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
             echo "TANORA_SITE_URL or TANORA_CRON_SECRET is not configured; skipping."
             exit 0
           fi
-          curl --fail-with-body --silent --show-error --max-time 50 \
+          curl --fail-with-body --silent --show-error --max-time 120 \
             -X POST "${SITE_URL%/}/api/cron/news" \
             -H "Authorization: Bearer $CRON_SECRET" \
             -H "Content-Type: application/json"
