@@ -1,36 +1,36 @@
 # TANORA implementation status
 
-## Verified in GitHub Actions
-Latest successful production build: workflow run 48051069643, commit `db85c7dece020f735a81233dccd8b9f22d17382d`.
-- Dependency installation: passed.
-- TypeScript typecheck: passed.
-- Prisma Client generation: passed.
-- Next.js 15.5 production build: passed.
-- 21 application routes generated, including Persian and English routes.
+## Latest successful verification
+- GitHub Actions run: [48052811097](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48052811097)
+- Tested commit: `5e61b0f4cf3f866fd161cb23b9bc61b782b1fea9`
+- Dependency installation, TypeScript typecheck, Prisma Client generation and Next.js production build: passed.
+- Next.js generated 22 routes, including Persian/English pages, the AI endpoint, consultation endpoint, scheduled news endpoint, and article detail routes.
 
-## Implemented in repository
-- Responsive TANORA landing page and brand design system.
-- Persian routes and initial English route set.
-- Personalized-program overview for nutrition, training, combined plans and coaching durations 1, 2, 3, 6 and 12 months.
-- Adult BMR (Mifflin–St Jeor), TDEE, BMI and macro estimates in Persian tools page; English page has BMR, TDEE and BMI.
-- TANORA AI chat UI plus server-side configurable Chat Completions adapter.
-- PostgreSQL Prisma schema for users, profiles, consultation requests, products, orders, payment attempts, programs, weekly check-ins, private progress-photo metadata, editorial sources, news, articles and audit logs.
-- Consultation form with server-side validation, age 16+ policy and guardian contact/consent requirement for ages 16–17.
-- Newsroom, science magazine and privacy/policy scaffolds.
-- CI workflow for install, typecheck and production build.
+## Implemented in the repository
+- Responsive TANORA landing page with a forest-green / ivory brand system and a recreated SVG emblem direction.
+- Persian and English page routes.
+- Personalized-program overview for nutrition, training, combined plans and coaching durations of 1, 2, 3, 6 and 12 months; prices remain hidden pending owner approval.
+- Adult BMR (Mifflin–St Jeor), TDEE, BMI and macro estimates in Persian tools page; English tools include BMR, TDEE and BMI.
+- TANORA AI chat interface and server-side configurable Chat Completions adapter.
+- PostgreSQL Prisma schema for users, profiles, consultations, products, orders, payment attempts, programs, weekly check-ins, private progress-photo metadata, editorial sources, news, articles and audit logs.
+- Bilingual consultation form and server-side API with age 16+ policy; 16–17-year-olds must provide guardian phone and consent confirmation.
+- News pages now read published news records from the database and link to original sources.
+- Science journal pages now list published articles and provide individual article detail routes.
+- Initial RSS ingestion endpoint for BBC, Guardian, Sky Sports and ScienceDaily feeds. It checks HTTPS source hosts, source publication date, duplicate URLs and uses a server-configured AI provider to translate/summarize the supplied feed text. Successful items auto-publish without manual owner approval, capped at 20 per Tehran day and 3 per run.
+- GitHub Actions schedule calls news ingestion every three hours when `TANORA_SITE_URL` and `TANORA_CRON_SECRET` repository secrets are set. Workflow runs are serialized to avoid overlapping executions.
 
 ## Not production-ready
-- No production PostgreSQL database or migration has been applied.
-- No authentication, OTP, admin/client role enforcement or admin CMS.
-- Consultation API requires `DATABASE_URL`; it is not live until a database is provisioned and migrated.
-- No private object storage or upload/download authorization for progress photos. Do not collect body images yet.
-- No paid-plan checkout, payment gateway integration/verification or secure purchased-file delivery.
-- AI interface is not live until a provider, model and server-side secrets are configured.
-- Initial scheduled RSS ingestion endpoint is implemented for a small allowlist of BBC, Guardian, Sky Sports and ScienceDaily feeds. It verifies HTTPS source hosts, publication timestamps, duplicate URLs, and uses the server-configured AI provider to translate/summarize only supplied feed text. Successful items auto-publish without manual owner approval, capped at 20 per Tehran day and 3 per run. The GitHub Actions schedule calls the endpoint every 3 hours when `TANORA_SITE_URL` and `TANORA_CRON_SECRET` repository secrets are configured.
-- Remaining for newsroom: production domain, database and AI credentials; verify each feed operationally from the deployed server; expand the source allowlist for nutrition/research using verified feeds; add retry/monitoring and editorial rollback controls; build the article-generation workflow for 10 science articles/week.
-- No deployed domain, hosting configuration or Iran-network reachability tests.
-- Owner logo supplied as WebP has not yet been added as the original binary; current public SVG is a hand-recreated vector direction and requires owner approval.
-- Refund guarantee must have objective criteria, adherence rules and legal review before publication.
-- No pricing is displayed until owner approval.
+- Production PostgreSQL database and migrations are not provisioned.
+- Authentication, phone OTP, role-based client/admin access and admin CMS are not implemented.
+- Consultation form persistence requires `DATABASE_URL` and a deployed/migrated database.
+- No private object storage or authorization for progress-photo uploads/downloads. Do not collect client body photos yet.
+- No paid checkout, verified Iranian payment gateway callbacks or protected PDF delivery.
+- TANORA AI is not live until an AI provider, model and server-side credentials are configured.
+- Scheduled news will not run until the domain is deployed and GitHub secrets are configured. RSS feeds have not yet been tested from the production host; nutrition-specific and official research feeds still need to be added and verified.
+- Weekly science-article research/generation workflow (target 10 per week) is not implemented. Article pages only display records already published in the database.
+- Domain/DNS/hosting and reachability on Iranian networks are not configured or tested.
+- The supplied original WebP logo is not yet committed as a binary asset. The current SVG is a recreated design direction, not a verified exact vector export.
+- The requested refund promise needs objective outcome criteria, adherence rules, exceptions and legal review before being offered as binding.
+- No prices are displayed until the owner approves them.
 
-Never commit credentials, tokens, private client data or body photos. Do not deploy until authorization, consent, private storage, payment verification, rate limits, backups and production migrations are tested.
+Never commit credentials, tokens, private client information or body photos. Do not deploy until authorization, consent, private storage, payment verification, rate limits, backups and production migrations are tested.
