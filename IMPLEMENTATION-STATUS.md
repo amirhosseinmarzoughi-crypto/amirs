@@ -1,23 +1,35 @@
 # TANORA implementation status
 
-## Committed in this development increment
-- Replaced initial scaffold with branded TANORA landing page.
-- Added navigation to programs, free tools, free consultation, AI assistant, science journal and daily news.
-- Added interactive adult BMR/TDEE/BMI/macronutrient estimator using Mifflin–St Jeor and activity multipliers.
-- Added an AI assistant interface and server-side generic Chat Completions adapter guarded by server environment variables.
-- Added programs overview and durations without unapproved pricing.
-- Added age eligibility and editorial/privacy policy pages.
-- Updated owner requirements and project setup metadata.
+## Verified in GitHub Actions
+Latest successful production build: workflow run 48051069643, commit `db85c7dece020f735a81233dccd8b9f22d17382d`.
+- Dependency installation: passed.
+- TypeScript typecheck: passed.
+- Prisma Client generation: passed.
+- Next.js 15.5 production build: passed.
+- 21 application routes generated, including Persian and English routes.
+
+## Implemented in repository
+- Responsive TANORA landing page and brand design system.
+- Persian routes and initial English route set.
+- Personalized-program overview for nutrition, training, combined plans and coaching durations 1, 2, 3, 6 and 12 months.
+- Adult BMR (Mifflin–St Jeor), TDEE, BMI and macro estimates in Persian tools page; English page has BMR, TDEE and BMI.
+- TANORA AI chat UI plus server-side configurable Chat Completions adapter.
+- PostgreSQL Prisma schema for users, profiles, consultation requests, products, orders, payment attempts, programs, weekly check-ins, private progress-photo metadata, editorial sources, news, articles and audit logs.
+- Consultation form with server-side validation, age 16+ policy and guardian contact/consent requirement for ages 16–17.
+- Newsroom, science magazine and privacy/policy scaffolds.
+- CI workflow for install, typecheck and production build.
 
 ## Not production-ready
-- Supplied WebP logo assets, full previous V2 components and complete Prisma schema are not yet imported into this repo.
-- AI will remain unavailable until a supported provider/model is selected and server-only credentials are configured.
-- Authentication and role-based access are not implemented.
-- Client program ordering, account dashboard, secure PDF delivery and private photo storage are not implemented.
-- Consultation form persistence and guardian consent workflow still need database-backed implementation.
-- RSS/news acquisition, translation/summary jobs, duplicate detection, editor approval and article CMS are not implemented.
-- Payment gateways are not connected; merchant accounts and callback verification are required.
-- Refund guarantee wording needs measurable criteria and legal review.
-- Domain/DNS/hosting and Iranian network reachability need setup and testing.
+- No production PostgreSQL database or migration has been applied.
+- No authentication, OTP, admin/client role enforcement or admin CMS.
+- Consultation API requires `DATABASE_URL`; it is not live until a database is provisioned and migrated.
+- No private object storage or upload/download authorization for progress photos. Do not collect body images yet.
+- No paid-plan checkout, payment gateway integration/verification or secure purchased-file delivery.
+- AI interface is not live until a provider, model and server-side secrets are configured.
+- News/article ingestion, translation, scheduling and publishing workflows are not implemented. Current pages describe editorial policy only.
+- No deployed domain, hosting configuration or Iran-network reachability tests.
+- Owner logo supplied as WebP has not yet been added as the original binary; current public SVG is a hand-recreated vector direction and requires owner approval.
+- Refund guarantee must have objective criteria, adherence rules and legal review before publication.
+- No pricing is displayed until owner approval.
 
-Never commit secrets, private client records or body images. Do not deploy until authorization, consent, storage, payment, rate limits, backups and production build have been verified.
+Never commit credentials, tokens, private client data or body photos. Do not deploy until authorization, consent, private storage, payment verification, rate limits, backups and production migrations are tested.
