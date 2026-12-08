@@ -3,8 +3,8 @@ import {z} from "zod";
 import {prisma} from "@/lib/prisma";
 const schema=z.object({
  name:z.string().trim().min(2).max(100),
- phone:z.string().trim().regex(/^\\+?[0-9\\s-]{8,20}$/),
- birthDate:z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+ phone:z.string().trim().min(8).max(30),
+ birthDate:z.string().min(10).max(10),
  guardianPhone:z.string().trim().max(30).optional().or(z.literal("")),
  guardianConsent:z.boolean().optional(),
  goal:z.string().trim().min(2).max(120),

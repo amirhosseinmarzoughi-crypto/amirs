@@ -86,7 +86,8 @@ model User {
   progressPhotos      ProgressPhoto[]
   orders              Order[]
   articles            Article[]         @relation("ArticleAuthor")
-  reviewedContent     EditorialItem[]   @relation("EditorialReviewer")
+  reviewedNews         NewsItem[]        @relation("NewsReviewer")
+  reviewedArticles    Article[]         @relation("ArticleReviewer")
 }
 
 model ClientProfile {
@@ -268,7 +269,7 @@ model NewsItem {
   language            String?
   status              ContentStatus     @default(DRAFT)
   reviewedById        String?
-  reviewedBy          User?             @relation("EditorialReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedBy          User?             @relation("NewsReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   reviewedAt          DateTime?
   publishedAt         DateTime?
   createdAt           DateTime          @default(now())
@@ -288,11 +289,12 @@ model Article {
   bodyFa          String
   bodyEn          String?
   category        EditorialCategory
-  references      Json
+  references      Json?
   authorId        String?
   author          User?             @relation("ArticleAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   status          ContentStatus     @default(DRAFT)
   reviewedById    String?
+  reviewedBy      User?             @relation("ArticleReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   reviewedAt      DateTime?
   publishedAt     DateTime?
   createdAt       DateTime          @default(now())

@@ -1,2 +1,3 @@
+import Link from "next/link";
 import {ConsultationForm} from "@/components/consultation-form";
-export default function Consultation(){return <main className="page" dir="ltr"><div className="container"><span className="eyebrow">FREE INITIAL CONSULTATION</span><h1>Start with a conversation.</h1><p>Submit your initial details. Programs are available from age 16; clients aged 16–17 need parent/guardian consent and contact information.</p><ConsultationForm language="en"/></div></main>
+export default function Page(){return <main className="page" dir="ltr"><div className="container"><span className="eyebrow">FREE INITIAL CONSULTATION</span><h1>Start with a conversation.</h1><p>Submit your initial details. Programs are available from age 16; clients aged 16–17 need parent/guardian consent and contact information.</p><ConsultationForm language="en"/><Link href="/en">Back home</Link></div></main>}
