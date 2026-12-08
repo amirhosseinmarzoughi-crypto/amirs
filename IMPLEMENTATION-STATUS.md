@@ -1,8 +1,8 @@
 # TANORA implementation status
 
 ## Latest successful verification
-- GitHub Actions run: [48052811097](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48052811097)
-- Tested commit: `5e61b0f4cf3f866fd161cb23b9bc61b782b1fea9`
+- GitHub Actions run: [48053286526](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48053286526)
+- Tested commit: `1cf4a6326f697814f95f4c22022c11597c4bd259`
 - Dependency installation, TypeScript typecheck, Prisma Client generation and Next.js production build: passed.
 - Next.js generated 22 routes, including Persian/English pages, the AI endpoint, consultation endpoint, scheduled news endpoint, and article detail routes.
 
@@ -13,10 +13,10 @@
 - Adult BMR (Mifflin–St Jeor), TDEE, BMI and macro estimates in Persian tools page; English tools include BMR, TDEE and BMI.
 - TANORA AI chat interface and server-side configurable Chat Completions adapter.
 - PostgreSQL Prisma schema for users, profiles, consultations, products, orders, payment attempts, programs, weekly check-ins, private progress-photo metadata, editorial sources, news, articles and audit logs.
-- Bilingual consultation form and server-side API with age 16+ policy; 16–17-year-olds must provide guardian phone and consent confirmation.
-- News pages now read published news records from the database and link to original sources.
-- Science journal pages now list published articles and provide individual article detail routes.
-- Initial RSS ingestion endpoint for BBC, Guardian, Sky Sports and ScienceDaily feeds. It checks HTTPS source hosts, source publication date, duplicate URLs and uses a server-configured AI provider to translate/summarize the supplied feed text. Successful items auto-publish without manual owner approval, capped at 20 per Tehran day and 3 per run.
+- Bilingual consultation form and server-side API with age 16+ policy; 16–17-year-olds must provide guardian phone and consent confirmation. Age is checked using Tehran calendar date.
+- News pages read published records from the database, show translated summaries, original headlines, source names, publication/event dates when present, and original source links.
+- Science journal pages list published articles and provide individual article detail routes.
+- Initial RSS ingestion endpoint for BBC, Guardian, Sky Sports and ScienceDaily feeds. It checks HTTPS source hosts, source publication dates, duplicate URLs and uses a server-configured AI provider to translate/summarize the supplied feed text. Successful items auto-publish without manual owner approval, capped at 20 per Tehran day and 3 per run.
 - GitHub Actions schedule calls news ingestion every three hours when `TANORA_SITE_URL` and `TANORA_CRON_SECRET` repository secrets are set. Workflow runs are serialized to avoid overlapping executions.
 
 ## Not production-ready
