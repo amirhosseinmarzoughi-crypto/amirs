@@ -1,0 +1,1 @@
+export default function AIPage(){return <main className="section"><p className="eyebrow">TANORA INTELLIGENCE</p><h1>هوش مصنوعی TANORA</h1><p>دستیار آموزشی تغذیه و تمرین. پاسخ‌ها اطلاعات عمومی هستند و تشخیص یا درمان پزشکی محسوب نمی‌شوند.</p><p>اتصال مدل زبانی پس از انتخاب ارائه‌دهنده و تنظیم امن کلید API فعال خواهد شد.</p><a className="btn" href="/">بازگشت به خانه</a></main>}
