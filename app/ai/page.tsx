@@ -1,1 +1,2 @@
-export default function AIPage(){return <main className="section"><p className="eyebrow">TANORA INTELLIGENCE</p><h1>هوش مصنوعی TANORA</h1><p>دستیار آموزشی تغذیه و تمرین. پاسخ‌ها اطلاعات عمومی هستند و تشخیص یا درمان پزشکی محسوب نمی‌شوند.</p><p>اتصال مدل زبانی پس از انتخاب ارائه‌دهنده و تنظیم امن کلید API فعال خواهد شد.</p><a className="btn" href="/">بازگشت به خانه</a></main>}
+import {AIAssistant} from "@/components/ai-assistant";
+export default function AIPage(){return <main className="page"><div className="container"><span className="eyebrow">TANORA INTELLIGENCE</span><h1>هوش مصنوعی TANORA</h1><p>دستیار آموزشی برای فهم بهتر تغذیه، تمرین، آناتومی و پژوهش‌های علمی.</p><AIAssistant/></div></main>}

@@ -1,10 +1,4 @@
 import type { Metadata } from "next";
 import "./globals.css";
-export const metadata: Metadata = {
-  title: "TANORA | Health · Nutrition · Science",
-  description: "تغذیه، تمرین و تغییر پایدار بر پایه علم.",
-  metadataBase: new URL("https://tanorahealth.com")
-};
-export default function RootLayout({children}:{children:React.ReactNode}) {
-  return <html lang="fa" dir="rtl"><body>{children}</body></html>;
-}
+export const metadata:Metadata={title:{default:"TANORA | Change with Science",template:"%s | TANORA"},description:"TANORA — Health, Nutrition, Science. برنامه‌های شخصی تغذیه و تمرین، ابزارهای رایگان و آموزش علمی.",metadataBase:new URL("https://tanorahealth.com"),applicationName:"TANORA"};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="fa" dir="rtl"><body>{children}</body></html>}
