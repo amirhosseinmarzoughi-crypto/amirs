@@ -1,0 +1,2 @@
+import {AIAssistant} from "@/components/ai-assistant";
+export default function AIPage(){return <main className="page" dir="ltr"><div className="container"><span className="eyebrow">TANORA INTELLIGENCE</span><h1>TANORA AI assistant</h1><p>Ask educational questions about nutrition, training, anatomy and scientific evidence. This assistant does not diagnose or treat medical conditions.</p><AIAssistant/><p className="notice">The AI provider must be configured by the site owner before live answers are available.</p><Link href="/">Back to home</Link></div></main>
