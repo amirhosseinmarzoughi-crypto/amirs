@@ -26,7 +26,8 @@ Latest successful production build: workflow run 48051069643, commit `db85c7dece
 - No private object storage or upload/download authorization for progress photos. Do not collect body images yet.
 - No paid-plan checkout, payment gateway integration/verification or secure purchased-file delivery.
 - AI interface is not live until a provider, model and server-side secrets are configured.
-- News/article ingestion, translation, scheduling and automated publishing are not implemented. The newsroom pages now describe the owner's requested no-manual-approval policy, gated by source/date/duplicate verification; no content is automatically published yet.
+- Initial scheduled RSS ingestion endpoint is implemented for a small allowlist of BBC, Guardian, Sky Sports and ScienceDaily feeds. It verifies HTTPS source hosts, publication timestamps, duplicate URLs, and uses the server-configured AI provider to translate/summarize only supplied feed text. Successful items auto-publish without manual owner approval, capped at 20 per Tehran day and 3 per run. The GitHub Actions schedule calls the endpoint every 3 hours when `TANORA_SITE_URL` and `TANORA_CRON_SECRET` repository secrets are configured.
+- Remaining for newsroom: production domain, database and AI credentials; verify each feed operationally from the deployed server; expand the source allowlist for nutrition/research using verified feeds; add retry/monitoring and editorial rollback controls; build the article-generation workflow for 10 science articles/week.
 - No deployed domain, hosting configuration or Iran-network reachability tests.
 - Owner logo supplied as WebP has not yet been added as the original binary; current public SVG is a hand-recreated vector direction and requires owner approval.
 - Refund guarantee must have objective criteria, adherence rules and legal review before publication.
