@@ -69,15 +69,17 @@ async function translateAndSummarize(title: string, excerpt: string) {
 async function runIngestion() {
   if (!process.env.DATABASE_URL) return { error: "DATABASE_URL is not configured", published: 0 };
   const start = tehranDayStart();
-  let published = await prisma.newsItem.count({ where: { status: "PUBLISHED", publishedAt: { gte: start } } });
+  const alreadyPublished = await prisma.newsItem.count({ where: { status: "PUBLISHED", publishedAt: { gte: start } } });
+  let published = 0;
   let scanned = 0;
   let skipped = 0;
   let errors = 0;
   const maxPerDay = 20;
-  if (published >= maxPerDay) return { scanned, published: 0, skipped, errors, dailyLimit: maxPerDay, remaining: 0 };
+  if (alreadyPublished >= maxPerDay) return { scanned, published, alreadyPublished, skipped, errors, dailyLimit: maxPerDay, remaining: 0 };
+  const maxPerRun = 3;
 
   for (const source of NEWS_SOURCES) {
-    if (published >= maxPerDay) break;
+    if (alreadyPublished + published >= maxPerDay || published >= maxPerRun) break;
     try {
       const feedResponse = await fetch(source.feedUrl, {
         headers: { "User-Agent": "TANORA-NewsBot/0.1", "Accept": "application/rss+xml, application/xml, text/xml" },
@@ -96,7 +98,7 @@ async function runIngestion() {
       });
 
       for (const item of feed.items ?? []) {
-        if (published >= maxPerDay) break;
+        if (alreadyPublished + published >= maxPerDay || published >= maxPerRun) break;
         scanned++;
         const title = stripHtml(String(item.title ?? "")).slice(0, 400);
         const excerpt = stripHtml(String(item.contentSnippet ?? item.content ?? item.summary ?? "")).slice(0, 4500);
@@ -112,8 +114,7 @@ async function runIngestion() {
           skipped++;
           continue;
         }
-        const allowedHost = new URL(source.baseUrl).hostname;
-        if (url.protocol !== "https:" || !(url.hostname === allowedHost || url.hostname.endsWith("." + allowedHost))) {
+        if (url.protocol !== "https:" || !source.allowedHosts.some((host) => url.hostname === host || url.hostname.endsWith("." + host))) {
           skipped++;
           continue;
         }
@@ -165,7 +166,7 @@ async function runIngestion() {
       errors++;
     }
   }
-  return { scanned, published, skipped, errors, dailyLimit: maxPerDay, remaining: Math.max(0, maxPerDay - published) };
+  return { scanned, published, alreadyPublished, skipped, errors, dailyLimit: maxPerDay, maxPerRun, remaining: Math.max(0, maxPerDay - alreadyPublished - published) };
 }
 
 export async function POST(request: Request) {
