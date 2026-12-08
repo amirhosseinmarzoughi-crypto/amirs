@@ -1,0 +1,1 @@
+export default function Tools(){return <main className="section"><h1>ابزارهای رایگان</h1><p>BMR، TDEE، BMI و درشت‌مغذی‌ها در نسخه بعدی با فرمول‌ها و توضیحات علمی پیاده‌سازی می‌شوند. خروجی‌ها تخمینی هستند.</p><a href="/">بازگشت</a></main>}
