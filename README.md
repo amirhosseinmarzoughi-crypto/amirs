@@ -17,14 +17,14 @@ Bilingual Persian/English nutrition and fitness platform for the Iranian market.
 - Personalized-program overview and coaching durations, with prices hidden until owner approval.
 - Educational adult BMR/TDEE/BMI calculator and Persian macro estimate.
 - TANORA AI interface with a server-side provider adapter.
-- Consultation form/API with minimum age and guardian consent confirmation rules.
+- Consultation form/API with minimum age, Tehran-time age validation and guardian consent confirmation rules.
 - Initial Prisma schema for clients, products, orders, payments, programs, check-ins, photo metadata, news and articles.
-- Database-backed news and science-journal display pages.
+- Database-backed news and science-journal display pages with source attribution and individual article pages.
 - Initial scheduled RSS news ingestion: auto-publishes validated feed items without manual owner approval, up to 20 per Tehran day and 3 per run. Requires the production domain, database, AI provider and GitHub secrets.
 - GitHub Actions CI for dependency installation, type checking and production build.
 
 ## Verified build
-Latest passing run: [GitHub Actions 48052811097](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48052811097), commit `5e61b0f4cf3f866fd161cb23b9bc61b782b1fea9`.
+Latest passing run: [GitHub Actions 48053286526](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48053286526), commit `1cf4a6326f697814f95f4c22022c11597c4bd259`.
 
 ## Brand
 - Forest Green `#243A30`
