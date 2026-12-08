@@ -20,7 +20,7 @@
 - Progress photos: private, owner and client access only, saved for client progress history. Implement strict server authorization and private storage before accepting photos.
 - Body photo analysis: optional, descriptive and uncertain; not accurate measurement or diagnosis.
 - Free tools: BMR, TDEE, BMI, macros.
-- Editorial: target 10 reviewed science articles per week; up to 20 translated/summarized news items per day; all items cite original sources and require owner approval before publishing.
+- Editorial: target 10 science articles per week; up to 20 translated/summarized news items per day. News should publish automatically without manual owner approval only after automated verification of the source allowlist, original URL, publication date, event date when available, and duplicate checks. Unverifiable items must be held, never fabricated; 20/day is a ceiling rather than a forced quota. Science articles require traceable references and quality checks.
 - AI assistant: requires provider API credentials in server environment; never expose API key client-side.
 - Refund intention: full refund if no change after one program period. Exact objective criteria, user adherence, check-ins and exclusions need drafting and legal review before showing as a binding guarantee.
 - Payment candidates: Zarinpal, Zibal, NextPay; no gateway selected or connected.

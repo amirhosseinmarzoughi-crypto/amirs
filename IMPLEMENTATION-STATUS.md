@@ -26,7 +26,7 @@ Latest successful production build: workflow run 48051069643, commit `db85c7dece
 - No private object storage or upload/download authorization for progress photos. Do not collect body images yet.
 - No paid-plan checkout, payment gateway integration/verification or secure purchased-file delivery.
 - AI interface is not live until a provider, model and server-side secrets are configured.
-- News/article ingestion, translation, scheduling and publishing workflows are not implemented. Current pages describe editorial policy only.
+- News/article ingestion, translation, scheduling and automated publishing are not implemented. The newsroom pages now describe the owner's requested no-manual-approval policy, gated by source/date/duplicate verification; no content is automatically published yet.
 - No deployed domain, hosting configuration or Iran-network reachability tests.
 - Owner logo supplied as WebP has not yet been added as the original binary; current public SVG is a hand-recreated vector direction and requires owner approval.
 - Refund guarantee must have objective criteria, adherence rules and legal review before publication.
