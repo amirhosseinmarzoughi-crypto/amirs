@@ -1,0 +1,316 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CLIENT
+  COACH
+  EDITOR
+  ADMIN
+}
+
+enum ProgramKind {
+  NUTRITION
+  TRAINING
+  COACHING
+  COMBINED
+}
+
+enum ProgramStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum RequestStatus {
+  NEW
+  IN_REVIEW
+  CONTACTED
+  CLOSED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  INITIATED
+  VERIFIED
+  FAILED
+  REFUNDED
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EditorialCategory {
+  NUTRITION
+  TRAINING
+  ANATOMY
+  INJURY_PREVENTION
+  PHYSIOLOGY
+  SPORTS_NEWS
+  RESEARCH
+}
+
+model User {
+  id                  String            @id @default(cuid())
+  phone               String            @unique
+  email               String?           @unique
+  fullName            String?
+  birthDate           DateTime?
+  guardianPhone       String?
+  guardianConsentAt   DateTime?
+  role                UserRole          @default(CLIENT)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  profile             ClientProfile?
+  programs            ClientProgram[]
+  checkIns            CheckIn[]
+  progressPhotos      ProgressPhoto[]
+  orders              Order[]
+  articles            Article[]         @relation("ArticleAuthor")
+  reviewedContent     EditorialItem[]   @relation("EditorialReviewer")
+}
+
+model ClientProfile {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goals                 String?
+  activityLevel         String?
+  dietaryPreferences    String?
+  dietaryRestrictions   String?
+  equipment             String?
+  notes                 String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model ConsultationRequest {
+  id                    String         @id @default(cuid())
+  name                  String
+  phone                 String
+  birthDate             DateTime
+  guardianPhone         String?
+  guardianConsentAt     DateTime?
+  goal                  String
+  dietaryNotes          String?
+  message               String?
+  contactChannel        String         @default("instagram")
+  contactHandle         String?
+  language              String         @default("fa")
+  privacyConsentAt      DateTime
+  status                RequestStatus  @default(NEW)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@index([phone, createdAt])
+}
+
+model Product {
+  id              String       @id @default(cuid())
+  slug            String       @unique
+  titleFa         String
+  titleEn         String
+  descriptionFa   String
+  descriptionEn   String
+  kind            ProgramKind
+  durationMonths  Int?
+  priceToman      BigInt?
+  isPublished     Boolean      @default(false)
+  fileObjectKey   String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  orderItems      OrderItem[]
+}
+
+model Order {
+  id                String       @id @default(cuid())
+  orderNumber       String       @unique
+  userId            String
+  user              User         @relation(fields: [userId], references: [id])
+  status            OrderStatus  @default(PENDING)
+  amountToman       BigInt
+  currency          String       @default("IRR")
+  paymentAttempts   PaymentAttempt[]
+  items             OrderItem[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  quantity    Int      @default(1)
+  unitPrice   BigInt
+}
+
+model PaymentAttempt {
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider          String
+  providerReference String?
+  authority         String?
+  amountToman       BigInt
+  status            PaymentStatus @default(INITIATED)
+  verifiedAt        DateTime?
+  rawResponse       Json?
+  createdAt         DateTime      @default(now())
+
+  @@index([provider, providerReference])
+  @@index([orderId, createdAt])
+}
+
+model ClientProgram {
+  id                  String        @id @default(cuid())
+  userId              String
+  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind                ProgramKind
+  status              ProgramStatus @default(DRAFT)
+  durationMonths      Int
+  startsAt            DateTime?
+  endsAt              DateTime?
+  nutritionPlan       Json?
+  trainingPlan        Json?
+  coachNotes          String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  checkIns            CheckIn[]
+  progressPhotos      ProgressPhoto[]
+
+  @@index([userId, status])
+}
+
+model CheckIn {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programId       String
+  program         ClientProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  checkInDate     DateTime      @default(now())
+  weightKg        Decimal?      @db.Decimal(5, 2)
+  waistCm         Decimal?      @db.Decimal(5, 2)
+  adherence       Int?
+  trainingNotes   String?
+  nutritionNotes  String?
+  createdAt       DateTime      @default(now())
+
+  @@index([userId, checkInDate])
+  @@index([programId, checkInDate])
+}
+
+model ProgressPhoto {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programId       String?
+  program         ClientProgram? @relation(fields: [programId], references: [id], onDelete: SetNull)
+  objectKey       String        @unique
+  contentType     String
+  byteSize        Int
+  consentAt       DateTime
+  uploadedAt      DateTime      @default(now())
+  deletedAt       DateTime?
+
+  @@index([userId, uploadedAt])
+}
+
+model NewsSource {
+  id          String      @id @default(cuid())
+  name        String
+  baseUrl     String
+  feedUrl     String?
+  language    String?
+  isEnabled   Boolean     @default(false)
+  newsItems   NewsItem[]
+  createdAt   DateTime    @default(now())
+
+  @@unique([name, baseUrl])
+}
+
+model NewsItem {
+  id                  String            @id @default(cuid())
+  sourceId            String
+  source              NewsSource        @relation(fields: [sourceId], references: [id])
+  originalUrl         String            @unique
+  originalTitle       String
+  translatedTitle     String?
+  translatedSummary   String?
+  editorialAnalysis   String?
+  category            EditorialCategory
+  sourcePublishedAt   DateTime?
+  eventDate           DateTime?
+  language            String?
+  status              ContentStatus     @default(DRAFT)
+  reviewedById        String?
+  reviewedBy          User?             @relation("EditorialReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt          DateTime?
+  publishedAt         DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@index([status, sourcePublishedAt])
+  @@index([category, status])
+}
+
+model Article {
+  id              String            @id @default(cuid())
+  slug            String            @unique
+  titleFa         String
+  titleEn         String?
+  summaryFa       String
+  summaryEn       String?
+  bodyFa          String
+  bodyEn          String?
+  category        EditorialCategory
+  references      Json
+  authorId        String?
+  author          User?             @relation("ArticleAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  status          ContentStatus     @default(DRAFT)
+  reviewedById    String?
+  reviewedAt      DateTime?
+  publishedAt     DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([category, status])
+}
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  actorId       String?
+  action        String
+  entityType    String
+  entityId      String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+}
