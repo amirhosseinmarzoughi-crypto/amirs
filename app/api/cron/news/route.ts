@@ -91,9 +91,16 @@ async function runIngestion() {
   const maxPerDay = 20;
   if (alreadyPublished >= maxPerDay) return { scanned, published, alreadyPublished, skipped, errors, dailyLimit: maxPerDay, remaining: 0 };
   const maxPerRun = 1;
+  const maxSourcesPerRun = 1;
+  const maxItemsPerSource = 8;
+  const sourceRotation = Math.floor(Date.now() / (3 * 60 * 60 * 1000)) % NEWS_SOURCES.length;
+  const rotatedSources = [...NEWS_SOURCES.slice(sourceRotation), ...NEWS_SOURCES.slice(0, sourceRotation)];
+  const sourcesToCheck = rotatedSources.slice(0, maxSourcesPerRun);
+  let sourcesVisited = 0;
 
-  for (const source of NEWS_SOURCES) {
+  for (const source of sourcesToCheck) {
     if (alreadyPublished + published >= maxPerDay || published >= maxPerRun) break;
+    sourcesVisited++;
     try {
       const feedResponse = await fetch(source.feedUrl, {
         headers: { "User-Agent": "TANORA-NewsBot/0.1", "Accept": "application/rss+xml, application/xml, text/xml" },
@@ -111,7 +118,7 @@ async function runIngestion() {
         create: { name: source.name, baseUrl: source.baseUrl, feedUrl: source.feedUrl, language: source.language, isEnabled: true }
       });
 
-      for (const item of feed.items ?? []) {
+      for (const item of (feed.items ?? []).slice(0, maxItemsPerSource)) {
         if (alreadyPublished + published >= maxPerDay || published >= maxPerRun) break;
         scanned++;
         const title = stripHtml(String(item.title ?? "")).slice(0, 400);
@@ -180,7 +187,7 @@ async function runIngestion() {
       errors++;
     }
   }
-  return { scanned, published, alreadyPublished, skipped, errors, dailyLimit: maxPerDay, maxPerRun, remaining: Math.max(0, maxPerDay - alreadyPublished - published) };
+  return { scanned, published, alreadyPublished, skipped, errors, sourcesVisited, maxSourcesPerRun, maxItemsPerSource, dailyLimit: maxPerDay, maxPerRun, remaining: Math.max(0, maxPerDay - alreadyPublished - published) };
 }
 
 export async function POST(request: Request) {
