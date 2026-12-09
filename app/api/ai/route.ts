@@ -51,11 +51,12 @@ export async function POST(req: Request) {
       messages: [{ role: "system", content: systemPrompt }, { role: "user", content: parsed.data.message }],
       max_tokens: 700,
       temperature: 0.3
-    });
-    if (typeof result.response !== "string" || !result.response.trim()) {
+    }) as unknown as { response?: string; choices?: Array<{ message?: { content?: string | null } }> };
+    const answer = result.response || result.choices?.[0]?.message?.content;
+    if (typeof answer !== "string" || !answer.trim()) {
       return NextResponse.json({ error: "مدل پاسخ معتبری برنگرداند." }, { status: 502 });
     }
-    return NextResponse.json({ answer: result.response.trim(), provider: "cloudflare-workers-ai" });
+    return NextResponse.json({ answer: answer.trim(), provider: "cloudflare-workers-ai" });
   } catch {
     return NextResponse.json({ error: "ارتباط با سرویس هوش مصنوعی برقرار نشد." }, { status: 502 });
   }
