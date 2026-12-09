@@ -153,7 +153,7 @@ async function runIngestion() {
         if (alreadyPublished + published >= maxPerDay || published >= maxPerRun || aiAttempts >= maxAttemptsPerRun) break;
         scanned++;
         const title = stripHtml(String(item.title ?? "")).slice(0, 400);
-        const excerpt = stripHtml(String(item.contentSnippet ?? item.content ?? item.summary ?? "")).slice(0, 4500);
+        const excerpt = stripHtml(String(item.content ?? item.contentSnippet ?? item.summary ?? "")).slice(0, 4500);
         const link = String(item.link ?? "").trim();
         if (title.length < 8 || excerpt.length < 30 || !link) {
           skipped++;
