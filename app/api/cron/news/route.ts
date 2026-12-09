@@ -45,7 +45,7 @@ async function translateAndSummarize(title: string, excerpt: string): Promise<{
   const key = process.env.AI_API_KEY;
   const model = process.env.AI_MODEL;
   if (base && key && model) {
-    const response = await fetch(base.replace(/\\/+$/, "") + "/chat/completions", {
+    const response = await fetch(base.replace(/\/+$/, "") + "/chat/completions", {
       method: "POST", cache: "no-store", signal: AbortSignal.timeout(15000),
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       body: JSON.stringify({ model, temperature: 0, max_tokens: 900, response_format: { type: "json_object" }, messages })
