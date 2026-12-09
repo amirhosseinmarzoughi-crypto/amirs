@@ -156,6 +156,7 @@ async function runIngestion() {
           skipped++;
           continue;
         }
+        aiAttempts++;
         const translated = await translateAndSummarize(title, excerpt);
         if (!translated) {
           skipped++;
