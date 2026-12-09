@@ -112,7 +112,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://tanora-health.amirhosseinmarzoughi.workers.dev"
-          for path in / /en /tools /programs /consultation /news; do
+          for path in / /en /tools /programs /consultation /news /auth/sign-in /auth/sign-up /auth/verify; do
             code="$(curl --silent --show-error --location --retry 5 --retry-delay 5 --retry-all-errors --output /tmp/tanora-page.html --write-out '%{http_code}' "$base$path")"
             echo "$path -> HTTP $code"
             if [ "$code" != "200" ]; then
@@ -159,6 +159,22 @@ jobs:
           echo "/api/cron/news (unauthenticated guard) -> HTTP $cron_code"
           if [ "$cron_code" != "401" ]; then
             echo "News cron endpoint did not reject an unauthenticated request."
+            exit 1
+          fi
+
+          auth_code="$(curl --silent --show-error --output /tmp/tanora-auth.json --write-out '%{http_code}' "$base/api/auth/get-session")"
+          echo "/api/auth/get-session -> HTTP $auth_code"
+          if [ "$auth_code" != "200" ]; then
+            echo "Neon Auth session endpoint failed:"
+            cat /tmp/tanora-auth.json || true
+            exit 1
+          fi
+
+          admin_code="$(curl --silent --show-error --output /tmp/tanora-admin.html --write-out '%{http_code}' "$base/admin")"
+          echo "/admin unauthenticated guard -> HTTP $admin_code"
+          if [ "$admin_code" != "307" ] && [ "$admin_code" != "302" ]; then
+            echo "Admin page did not redirect unauthenticated visitors to sign-in."
+            head -c 800 /tmp/tanora-admin.html || true
             exit 1
           fi
 
