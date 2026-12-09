@@ -57,6 +57,7 @@ async function translateAndSummarize(title: string, excerpt: string): Promise<{
     const env = getCloudflareContext().env as unknown as {
       AI?: { run: (model: string, input: { messages: typeof messages; max_tokens: number; temperature: number; response_format?: { type: "json_object" } }) => Promise<{
         response?: string;
+        output_text?: string;
         choices?: Array<{ message?: { content?: string | null } }>;
       }> }
     };
@@ -70,7 +71,7 @@ async function translateAndSummarize(title: string, excerpt: string): Promise<{
         timeoutId = setTimeout(() => reject(new Error("Workers AI newsroom request timed out")), 25000);
       });
       const result = await Promise.race([inference, timeout]);
-      const answer = result.response || result.choices?.[0]?.message?.content;
+      const answer = result.response || result.choices?.[0]?.message?.content || result.output_text;
       content = typeof answer === "string" ? answer : null;
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
