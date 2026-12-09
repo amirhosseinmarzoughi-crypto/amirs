@@ -56,7 +56,7 @@ async function translateAndSummarize(title: string, excerpt: string): Promise<{
   } else {
     const env = getCloudflareContext().env as unknown as {
       AI?: { run: (model: string, input: { messages: typeof messages; max_tokens: number; temperature: number; response_format?: { type: "json_object" } }) => Promise<{
-        response?: string;
+        response?: string | Record<string, unknown>;
         output_text?: string;
         choices?: Array<{ message?: { content?: string | null } }>;
       }> }
@@ -72,7 +72,11 @@ async function translateAndSummarize(title: string, excerpt: string): Promise<{
       });
       const result = await Promise.race([inference, timeout]);
       const answer = result.response || result.choices?.[0]?.message?.content || result.output_text;
-      content = typeof answer === "string" ? answer : null;
+      content = typeof answer === "string"
+        ? answer
+        : answer && typeof answer === "object"
+          ? JSON.stringify(answer)
+          : null;
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
     }
