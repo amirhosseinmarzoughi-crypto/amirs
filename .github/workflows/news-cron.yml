@@ -11,7 +11,7 @@ on:
       - "lib/news-sources.ts"
 concurrency:
   group: tanora-news-ingestion
-  cancel-in-progress: false
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
