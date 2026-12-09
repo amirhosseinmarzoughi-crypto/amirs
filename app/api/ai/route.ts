@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "پیام معتبر نیست." }, { status: 400 });
 
   try {
-    const env = getCloudflareContext().env as typeof getCloudflareContext extends never ? never : AIEnv;
+    const env = getCloudflareContext().env as unknown as AIEnv;
     const ip = req.headers.get("cf-connecting-ip") || "unknown-client";
     if (env.AI_CHAT_LIMITER) {
       const { success } = await env.AI_CHAT_LIMITER.limit({ key: ip });
