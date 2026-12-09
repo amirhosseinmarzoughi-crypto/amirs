@@ -52,7 +52,7 @@ async function translateAndSummarize(title: string, excerpt: string) {
     content = typeof data?.choices?.[0]?.message?.content === "string" ? data.choices[0].message.content : null;
   } else {
     const env = getCloudflareContext().env as unknown as {
-      AI?: { run: (model: string, input: { messages: typeof messages; max_tokens: number; temperature: number }) => Promise<{ response?: string }> }
+      AI?: { run: (model: string, input: { messages: typeof messages; max_tokens: number; temperature: number; response_format?: { type: "json_object" } }) => Promise<{ response?: string }> }
     };
     if (!env.AI) return null;
     const inference = env.AI.run("@cf/zai-org/glm-4.7-flash", { messages, max_tokens: 700, temperature: 0, response_format: { type: "json_object" } }) as Promise<{
