@@ -109,6 +109,14 @@ jobs:
             exit 1
           fi
 
+          health_code="$(curl --silent --show-error --output /tmp/tanora-health.json --write-out '%{http_code}' "$base/api/health")"
+          echo "/api/health (Neon connectivity) -> HTTP $health_code"
+          if [ "$health_code" != "200" ] || ! jq -e '.ok == true and .database == "connected"' /tmp/tanora-health.json >/dev/null; then
+            echo "Runtime database health check failed:"
+            cat /tmp/tanora-health.json || true
+            exit 1
+          fi
+
           ai_code="$(curl --silent --show-error --output /tmp/tanora-ai.json --write-out '%{http_code}' \
             --request POST "$base/api/ai" \
             --header 'Content-Type: application/json' \
