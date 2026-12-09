@@ -52,9 +52,14 @@ export async function POST(req: Request) {
       max_tokens: 700,
       temperature: 0.3
     }) as unknown as { response?: string; choices?: Array<{ message?: { content?: string | null } }> };
-    const answer = result.response || result.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) {
-      return NextResponse.json({ error: "مدل پاسخ معتبری برنگرداند." }, { status: 502 });
+    const raw = result as unknown as Record<string, unknown>;
+    const choices = raw.choices as Array<{ message?: { content?: unknown } }> | undefined;
+    const answerValue = raw.response ?? choices?.[0]?.message?.content ?? raw.output_text;
+    const answer = typeof answerValue === "string" ? answerValue : null;
+    if (!answer?.trim()) {
+      const debug = { keys: Object.keys(raw), sample: JSON.stringify(raw).slice(0, 1200) };
+      console.error("TANORA Workers AI unexpected response shape", JSON.stringify(debug));
+      return NextResponse.json({ error: "مدل پاسخ متنی برنگرداند.", debug }, { status: 502 });
     }
     return NextResponse.json({ answer: answer.trim(), provider: "cloudflare-workers-ai" });
   } catch {
