@@ -28,7 +28,7 @@ export default async function AdminPage() {
   ]);
 
   return <main className="page"><div className="container">
-    <div className="admin-head"><div><span className="eyebrow">TANORA / CONTROL ROOM</span><h1>پنل مدیریت</h1><p>خوش آمدی، {session.user.name || session.user.email}</p></div><SignOutButton /></div>
+    <div className="admin-head"><div><span className="eyebrow">TANORA / CONTROL ROOM</span><h1>پنل مدیریت</h1><p>به فضای مدیریت TANORA خوش آمدید.</p></div><SignOutButton /></div>
     <div className="grid admin-stats">
       <article className="card"><span className="number">01</span><h3>درخواست‌های مشاوره</h3><strong>{requests}</strong></article>
       <article className="card"><span className="number">02</span><h3>مقالات</h3><strong>{articles}</strong></article>
