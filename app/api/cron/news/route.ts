@@ -80,7 +80,13 @@ async function translateAndSummarize(title: string, excerpt: string): Promise<{
   let parsed: unknown;
   try {
     const fence = String.fromCharCode(96).repeat(3);
-    const cleaned = content.trim().replace(new RegExp("^" + fence + "(?:json)?\\\\s*", "i"), "").replace(new RegExp("\\\\s*" + fence + "$"), "");
+    let cleaned = content.trim();
+    if (cleaned.startsWith(fence)) {
+      cleaned = cleaned.slice(fence.length);
+      if (cleaned.toLowerCase().startsWith("json")) cleaned = cleaned.slice(4);
+      cleaned = cleaned.trimStart();
+    }
+    if (cleaned.endsWith(fence)) cleaned = cleaned.slice(0, -fence.length).trimEnd();
     const firstBrace = cleaned.indexOf("{");
     const lastBrace = cleaned.lastIndexOf("}");
     if (firstBrace < 0 || lastBrace <= firstBrace) return { data: null, reason: "invalid_json" };
