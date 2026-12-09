@@ -108,7 +108,36 @@ jobs:
             echo "The last checked page did not contain the TANORA brand marker."
             exit 1
           fi
-          echo "All public-page smoke tests passed."
+
+          ai_code="$(curl --silent --show-error --output /tmp/tanora-ai.json --write-out '%{http_code}' \
+            --request POST "$base/api/ai" \
+            --header 'Content-Type: application/json' \
+            --data '{"message":"در یک جمله توضیح بده پروتئین چه نقشی در عضله‌سازی دارد."}')"
+          echo "/api/ai -> HTTP $ai_code"
+          if [ "$ai_code" != "200" ] || ! jq -e '.answer | type == "string" and length > 0' /tmp/tanora-ai.json >/dev/null; then
+            echo "AI endpoint did not return a usable answer:"
+            jq -c '{error, provider, answer: (if .answer then (.answer | .[0:180]) else null end)}' /tmp/tanora-ai.json || true
+            exit 1
+          fi
+
+          consultation_code="$(curl --silent --show-error --output /tmp/tanora-consultation.json --write-out '%{http_code}' \
+            --request POST "$base/api/consultations" \
+            --header 'Content-Type: application/json' --data '{}')"
+          echo "/api/consultations (invalid-payload guard) -> HTTP $consultation_code"
+          if [ "$consultation_code" != "400" ]; then
+            echo "Consultation API did not reject an invalid payload as expected."
+            exit 1
+          fi
+
+          cron_code="$(curl --silent --show-error --output /tmp/tanora-cron.json --write-out '%{http_code}' \
+            --request POST "$base/api/cron/news")"
+          echo "/api/cron/news (unauthenticated guard) -> HTTP $cron_code"
+          if [ "$cron_code" != "401" ]; then
+            echo "News cron endpoint did not reject an unauthenticated request."
+            exit 1
+          fi
+
+          echo "All public-page and API smoke tests passed."
           ai_code="$(curl --silent --show-error --max-time 60 --output /tmp/tanora-ai.json --write-out '%{http_code}' \
             -X POST "$base/api/ai" \
             -H "Content-Type: application/json" \
