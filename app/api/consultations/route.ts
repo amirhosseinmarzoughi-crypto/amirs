@@ -1,6 +1,10 @@
 import {NextResponse} from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import {z} from "zod";
 import {prisma} from "@/lib/prisma";
+type ConsultationEnv = {
+ CONSULTATION_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
+};
 const schema=z.object({
  name:z.string().trim().min(2).max(100),
  phone:z.string().trim().min(8).max(30),
@@ -17,6 +21,17 @@ const schema=z.object({
 });
 function ageAt(birth:Date){const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-").map(Number);const by=birth.getUTCFullYear(),bm=birth.getUTCMonth()+1,bd=birth.getUTCDate();let age=today[0]-by;if(today[1]<bm||(today[1]===bm&&today[2]<bd))age--;return age;}
 export async function POST(request:Request){
+ try {
+  const env=getCloudflareContext().env as unknown as ConsultationEnv;
+  const ip=request.headers.get("cf-connecting-ip")||"unknown-client";
+  if(env.CONSULTATION_LIMITER){
+   const {success}=await env.CONSULTATION_LIMITER.limit({key:ip});
+   if(!success)return NextResponse.json({error:"تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کن."},{status:429});
+  }
+ } catch(error) {
+  console.error("TANORA consultation rate-limit check failed",error);
+  return NextResponse.json({error:"سرویس ثبت درخواست موقتاً در دسترس نیست."},{status:503});
+ }
  const parsed=schema.safeParse(await request.json().catch(()=>null));
  if(!parsed.success)return NextResponse.json({error:"اطلاعات فرم کامل یا معتبر نیست."},{status:400});
  const data=parsed.data;
