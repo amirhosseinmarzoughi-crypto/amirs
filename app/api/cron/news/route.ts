@@ -55,7 +55,7 @@ async function translateAndSummarize(title: string, excerpt: string): Promise<{
     content = typeof data?.choices?.[0]?.message?.content === "string" ? data.choices[0].message.content : null;
   } else {
     const env = getCloudflareContext().env as unknown as {
-      AI?: { run: (model: string, input: { messages: typeof messages; max_tokens: number; temperature: number; response_format?: { type: "json_object" } }) => Promise<{
+      AI?: { run: (model: string, input: { messages: typeof messages; max_tokens: number; temperature: number; response_format?: { type: "json_object" }; reasoning_effort?: "low" | "medium" | "high" | null; chat_template_kwargs?: { enable_thinking?: boolean; clear_thinking?: boolean } }) => Promise<{
         response?: string | Record<string, unknown>;
         output_text?: string;
         choices?: Array<{ message?: { content?: string | null } }>;
@@ -63,7 +63,7 @@ async function translateAndSummarize(title: string, excerpt: string): Promise<{
     };
     if (!env.AI) return { data: null, reason: "binding_missing" };
     const inference = env.AI.run("@cf/zai-org/glm-4.7-flash", {
-      messages, max_tokens: 700, temperature: 0, response_format: { type: "json_object" }
+      messages, max_tokens: 900, temperature: 0, reasoning_effort: null, chat_template_kwargs: { enable_thinking: false, clear_thinking: true }, response_format: { type: "json_object" }
     });
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
