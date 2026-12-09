@@ -45,7 +45,7 @@ async function translateAndSummarize(title: string, excerpt: string) {
     const response = await fetch(base.replace(/\/+$/, "") + "/chat/completions", {
       method: "POST", cache: "no-store", signal: AbortSignal.timeout(15000),
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-      body: JSON.stringify({ model, temperature: 0.1, max_tokens: 900, messages })
+      body: JSON.stringify({ model, temperature: 0, max_tokens: 900, response_format: { type: "json_object" }, messages })
     });
     if (!response.ok) return null;
     const data = await response.json();
@@ -55,7 +55,7 @@ async function translateAndSummarize(title: string, excerpt: string) {
       AI?: { run: (model: string, input: { messages: typeof messages; max_tokens: number; temperature: number }) => Promise<{ response?: string }> }
     };
     if (!env.AI) return null;
-    const inference = env.AI.run("@cf/zai-org/glm-4.7-flash", { messages, max_tokens: 700, temperature: 0.1 }) as Promise<{
+    const inference = env.AI.run("@cf/zai-org/glm-4.7-flash", { messages, max_tokens: 700, temperature: 0, response_format: { type: "json_object" } }) as Promise<{
       response?: string;
       choices?: Array<{ message?: { content?: string | null } }>;
     }>;
@@ -73,9 +73,20 @@ async function translateAndSummarize(title: string, excerpt: string) {
   }
   if (!content) return null;
   let parsed: unknown;
-  try { parsed = JSON.parse(content.trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "")); }
-  catch { return null; }
+  try {
+    const cleaned = content.trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
+    const firstBrace = cleaned.indexOf("{");
+    const lastBrace = cleaned.lastIndexOf("}");
+    if (firstBrace < 0 || lastBrace <= firstBrace) return null;
+    parsed = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+  } catch { return null; }
+  if (typeof parsed === "object" && parsed !== null && "response" in parsed && typeof parsed.response === "object") {
+    parsed = parsed.response;
+  }
   if (typeof parsed === "object" && parsed !== null && "skip" in parsed && parsed.skip === true) return null;
+  if (typeof parsed === "object" && parsed !== null && "category" in parsed && typeof parsed.category === "string") {
+    parsed = { ...parsed, category: parsed.category.trim().toUpperCase().replace(/[ -]+/g, "_") };
+  }
   const valid = translationSchema.safeParse(parsed);
   return valid.success ? valid.data : null;
 }
