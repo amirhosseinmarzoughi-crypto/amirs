@@ -43,7 +43,7 @@ async function translateAndSummarize(title: string, excerpt: string) {
   const model = process.env.AI_MODEL;
   if (base && key && model) {
     const response = await fetch(base.replace(/\/+$/, "") + "/chat/completions", {
-      method: "POST", cache: "no-store", signal: AbortSignal.timeout(25000),
+      method: "POST", cache: "no-store", signal: AbortSignal.timeout(15000),
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       body: JSON.stringify({ model, temperature: 0.1, max_tokens: 900, messages })
     });
@@ -55,12 +55,21 @@ async function translateAndSummarize(title: string, excerpt: string) {
       AI?: { run: (model: string, input: { messages: typeof messages; max_tokens: number; temperature: number }) => Promise<{ response?: string }> }
     };
     if (!env.AI) return null;
-    const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", { messages, max_tokens: 900, temperature: 0.1 }) as unknown as {
+    const inference = env.AI.run("@cf/zai-org/glm-4.7-flash", { messages, max_tokens: 700, temperature: 0.1 }) as Promise<{
       response?: string;
       choices?: Array<{ message?: { content?: string | null } }>;
-    };
-    const answer = result.response || result.choices?.[0]?.message?.content;
-    content = typeof answer === "string" ? answer : null;
+    }>;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timeout = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("Workers AI newsroom request timed out")), 25000);
+      });
+      const result = await Promise.race([inference, timeout]);
+      const answer = result.response || result.choices?.[0]?.message?.content;
+      content = typeof answer === "string" ? answer : null;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
   }
   if (!content) return null;
   let parsed: unknown;
@@ -81,14 +90,14 @@ async function runIngestion() {
   let errors = 0;
   const maxPerDay = 20;
   if (alreadyPublished >= maxPerDay) return { scanned, published, alreadyPublished, skipped, errors, dailyLimit: maxPerDay, remaining: 0 };
-  const maxPerRun = 3;
+  const maxPerRun = 1;
 
   for (const source of NEWS_SOURCES) {
     if (alreadyPublished + published >= maxPerDay || published >= maxPerRun) break;
     try {
       const feedResponse = await fetch(source.feedUrl, {
         headers: { "User-Agent": "TANORA-NewsBot/0.1", "Accept": "application/rss+xml, application/xml, text/xml" },
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(8000),
         cache: "no-store"
       });
       if (!feedResponse.ok) {
