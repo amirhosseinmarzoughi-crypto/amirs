@@ -163,3 +163,19 @@ jobs:
           fi
 
           echo "All public-page and API smoke tests passed."
+          for path in /auth/sign-in /auth/sign-up /auth/verify /admin; do
+            code="$(curl --silent --show-error --location --output /tmp/tanora-auth-page.html --write-out '%{http_code}' "$base$path")"
+            echo "$path -> HTTP $code"
+            if [ "$code" != "200" ]; then
+              echo "Authentication page smoke test failed for $path"
+              head -c 1000 /tmp/tanora-auth-page.html || true
+              exit 1
+            fi
+          done
+          session_code="$(curl --silent --show-error --output /tmp/tanora-session.json --write-out '%{http_code}' "$base/api/auth/get-session")"
+          echo "/api/auth/get-session -> HTTP $session_code"
+          if [ "$session_code" != "200" ]; then
+            echo "Neon Auth session endpoint is unavailable."
+            cat /tmp/tanora-session.json || true
+            exit 1
+          fi
