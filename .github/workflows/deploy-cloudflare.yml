@@ -90,6 +90,18 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
+      - name: Ensure persistent Neon Auth cookie secret
+        shell: bash
+        run: |
+          if ! npx wrangler secret list --format json | jq -e 'any(.[]; .name == "NEON_AUTH_COOKIE_SECRET")' >/dev/null; then
+            openssl rand -base64 48 | npx wrangler secret put NEON_AUTH_COOKIE_SECRET
+          else
+            echo "Neon Auth cookie secret already exists; keeping it stable."
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Smoke-test deployed public pages
         shell: bash
         run: |
