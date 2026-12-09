@@ -57,9 +57,8 @@ export async function POST(req: Request) {
     const answerValue = raw.response ?? choices?.[0]?.message?.content ?? raw.output_text;
     const answer = typeof answerValue === "string" ? answerValue : null;
     if (!answer?.trim()) {
-      const debug = { keys: Object.keys(raw), sample: JSON.stringify(raw).slice(0, 1200) };
-      console.error("TANORA Workers AI unexpected response shape", JSON.stringify(debug));
-      return NextResponse.json({ error: "مدل پاسخ متنی برنگرداند.", debug }, { status: 502 });
+      console.error("TANORA Workers AI returned no text; response keys:", Object.keys(raw));
+      return NextResponse.json({ error: "مدل پاسخ متنی برنگرداند." }, { status: 502 });
     }
     return NextResponse.json({ answer: answer.trim(), provider: "cloudflare-workers-ai" });
   } catch {
