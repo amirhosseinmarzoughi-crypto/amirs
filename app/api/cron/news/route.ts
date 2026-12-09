@@ -55,8 +55,12 @@ async function translateAndSummarize(title: string, excerpt: string) {
       AI?: { run: (model: string, input: { messages: typeof messages; max_tokens: number; temperature: number }) => Promise<{ response?: string }> }
     };
     if (!env.AI) return null;
-    const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", { messages, max_tokens: 900, temperature: 0.1 });
-    content = typeof result.response === "string" ? result.response : null;
+    const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", { messages, max_tokens: 900, temperature: 0.1 }) as unknown as {
+      response?: string;
+      choices?: Array<{ message?: { content?: string | null } }>;
+    };
+    const answer = result.response || result.choices?.[0]?.message?.content;
+    content = typeof answer === "string" ? answer : null;
   }
   if (!content) return null;
   let parsed: unknown;
