@@ -7,6 +7,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      NEON_AUTH_BASE_URL: "https://ep-curly-tree-bgbc0wxa.neonauth.c-9.eu-central-1.aws.neon.tech/tanora/auth"
+      NEON_AUTH_COOKIE_SECRET: "tanora-ci-build-only-placeholder-not-for-production"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
