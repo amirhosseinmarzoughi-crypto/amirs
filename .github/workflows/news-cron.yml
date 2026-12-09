@@ -27,7 +27,9 @@ jobs:
             echo "CRON_SECRET repository secret is not configured."
             exit 1
           fi
-          curl --fail-with-body --silent --show-error --max-time 210 \
+          echo "Waiting for the latest Worker deployment to finish."
+          sleep 120
+          curl --fail-with-body --silent --show-error --max-time 120 \
             -X POST "${SITE_URL%/}/api/cron/news" \
             -H "Authorization: Bearer $CRON_SECRET" \
             -H "Content-Type: application/json"
