@@ -2,6 +2,8 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "tanora-health",
   "main": ".open-next/worker.js",
+  "account_id": "0ff6c54b0183577f24792c96b1bbcf26",
+  "workers_dev": true,
   "upload_source_maps": true,
   "compatibility_date": "2026-12-09",
   "compatibility_flags": [
