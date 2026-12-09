@@ -24,6 +24,9 @@
       "simple": { "limit": 5, "period": 60 }
     }
   ],
+  "vars": {
+    "NEON_AUTH_BASE_URL": "https://ep-curly-tree-bgbc0wxa.neonauth.c-9.eu-central-1.aws.neon.tech/tanora/auth"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
