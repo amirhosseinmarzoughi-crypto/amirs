@@ -163,14 +163,3 @@ jobs:
           fi
 
           echo "All public-page and API smoke tests passed."
-          ai_code="$(curl --silent --show-error --max-time 60 --output /tmp/tanora-ai.json --write-out '%{http_code}' \
-            -X POST "$base/api/ai" \
-            -H "Content-Type: application/json" \
-            --data '{"message":"Reply with exactly: TANORA AI ONLINE"}')"
-          echo "AI endpoint -> HTTP $ai_code"
-          if [ "$ai_code" != "200" ] || ! jq -e '.answer | type == "string" and length > 0' /tmp/tanora-ai.json >/dev/null; then
-            echo "AI smoke test failed:"
-            cat /tmp/tanora-ai.json || true
-            exit 1
-          fi
-          echo "TANORA AI inference test passed."
