@@ -20,7 +20,7 @@ TANORA uses the OpenNext Cloudflare adapter to run the existing Next.js App Rout
 2. Add the runtime variables/secrets in the Cloudflare Worker settings:
    - `DATABASE_URL`: Neon pooled connection string (hostname includes `-pooler`).
    - `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`: server-side AI provider settings.
-   - `CRON_SECRET`: secret used by the scheduled news workflow.
+   - `CRON_SECRET`: secret used by the scheduled news workflow. Set GitHub repository secrets `TANORA_SITE_URL` and `TANORA_CRON_SECRET` too; `TANORA_CRON_SECRET` must match the Worker `CRON_SECRET`.
    - `NEXT_PUBLIC_SITE_URL`: public site URL.
 3. Keep `DIRECT_URL` private and use it only for Prisma CLI schema operations and migrations; it is not required by the running Worker.
 4. Run `npm run preview` to test the Worker locally, then `npm run deploy` to publish it.
@@ -55,6 +55,7 @@ Latest passing run: [GitHub Actions 48053634901](https://github.com/amirhosseinm
 - Slogan: CHANGE WITH SCIENCE.
 - Target domain: `tanorahealth.com`
 - Instagram: `tanora.health`
+- Phone: `09113898183`
 
 See [TANORA-OWNER-BRIEF.md](./TANORA-OWNER-BRIEF.md) and [IMPLEMENTATION-STATUS.md](./IMPLEMENTATION-STATUS.md) for full scope and remaining production work.
 
