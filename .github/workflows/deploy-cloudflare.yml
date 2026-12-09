@@ -70,11 +70,21 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
+      - name: Derive stable Neon Auth cookie secret
+        shell: bash
+        run: |
+          secret="$(printf '%s' "${CRON_SECRET}:TANORA_NEON_AUTH_COOKIE_V1" | sha256sum | cut -d' ' -f1)"
+          echo "::add-mask::$secret"
+          echo "NEON_AUTH_COOKIE_SECRET=$secret" >> "$GITHUB_ENV"
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+
       - name: Deploy Worker
         run: npm run deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NEON_AUTH_BASE_URL: "https://ep-curly-tree-bgbc0wxa.neonauth.c-9.eu-central-1.aws.neon.tech/tanora/auth"
 
       - name: Configure runtime database secret
         run: printf '%s' "$DATABASE_URL" | npx wrangler secret put DATABASE_URL
@@ -90,17 +100,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
-      - name: Ensure persistent Neon Auth cookie secret
-        shell: bash
-        run: |
-          if ! npx wrangler secret list --format json | jq -e 'any(.[]; .name == "NEON_AUTH_COOKIE_SECRET")' >/dev/null; then
-            openssl rand -base64 48 | npx wrangler secret put NEON_AUTH_COOKIE_SECRET
-          else
-            echo "Neon Auth cookie secret already exists; keeping it stable."
-          fi
+      - name: Configure Neon Auth cookie secret
+        run: printf '%s' "$NEON_AUTH_COOKIE_SECRET" | npx wrangler secret put NEON_AUTH_COOKIE_SECRET
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NEON_AUTH_COOKIE_SECRET: ${{ env.NEON_AUTH_COOKIE_SECRET }}
 
       - name: Smoke-test deployed public pages
         shell: bash
