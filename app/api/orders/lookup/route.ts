@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { checkIpRateLimit, normalizePhone } from "@/lib/request-protection";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,10 @@ function normalizePhone(value: string) {
 }
 
 export async function GET(request: Request) {
+  const limit = await checkIpRateLimit(request, "ORDER_LOOKUP_LIMITER");
+  if (limit === "limited") return NextResponse.json({ error: "تعداد دفعات پیگیری بیش از حد مجاز است. کمی بعد دوباره تلاش کن." }, { status: 429 });
+  if (limit === "unavailable") return NextResponse.json({ error: "سرویس پیگیری سفارش موقتاً در دسترس نیست." }, { status: 503 });
+
   const url = new URL(request.url);
   const orderNumber = (url.searchParams.get("orderNumber") || "").trim().toUpperCase();
   const phone = normalizePhone(url.searchParams.get("phone") || "");

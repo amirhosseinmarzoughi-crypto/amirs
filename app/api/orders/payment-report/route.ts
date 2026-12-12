@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkIpRateLimit, normalizePhone } from "@/lib/request-protection";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,10 @@ function normalizePhone(value: string) {
 }
 
 export async function POST(request: Request) {
+  const limit = await checkIpRateLimit(request, "PAYMENT_REPORT_LIMITER");
+  if (limit === "limited") return NextResponse.json({ error: "تعداد دفعات اعلام واریز بیش از حد مجاز است. کمی بعد دوباره تلاش کن." }, { status: 429 });
+  if (limit === "unavailable") return NextResponse.json({ error: "سرویس اعلام واریز موقتاً در دسترس نیست." }, { status: 503 });
+
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "نام پرداخت‌کننده و کد پیگیری را کامل وارد کن." }, { status: 400 });
 

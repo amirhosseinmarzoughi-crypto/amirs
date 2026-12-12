@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkIpRateLimit, normalizePhone } from "@/lib/request-protection";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,10 @@ function ageAt(birth: Date) {
 }
 
 export async function POST(request: Request) {
+  const limit = await checkIpRateLimit(request, "ORDER_CREATE_LIMITER");
+  if (limit === "limited") return NextResponse.json({ error: "درخواست‌های ثبت سفارش بیش از حد مجاز است. کمی بعد دوباره تلاش کن." }, { status: 429 });
+  if (limit === "unavailable") return NextResponse.json({ error: "سرویس ثبت سفارش موقتاً در دسترس نیست." }, { status: 503 });
+
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "اطلاعات سفارش کامل یا معتبر نیست. رضایت حریم خصوصی را هم تأیید کن." }, { status: 400 });
