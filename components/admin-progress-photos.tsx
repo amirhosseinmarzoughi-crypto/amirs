@@ -25,11 +25,11 @@ export default function AdminProgressPhotos() {
     if(!response.ok) throw new Error(data.error||"بارگذاری عکس‌ها ناموفق بود.");
     setPhotos(data.photos||[]);
   }
-  useEffect(()=>{load().catch(e=>setError(e.message||"خطا در بارگذاری."));},[]);
+  useEffect(()=>{load().catch(e=>setError(e instanceof Error?e.message:"خطا در بارگذاری."));},[]);
   const date=(value:string)=>new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeZone:"Asia/Tehran"}).format(new Date(value));
 
   return <section className="admin-section">
-    <div className="admin-section-head"><h2>عکس‌های پیشرفت مشتریان</h2><button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>{setBusy(true);load().catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>به‌روزرسانی</button></div>
+    <div className="admin-section-head"><h2>عکس‌های پیشرفت مشتریان</h2><button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>{setBusy(true);load().catch(e=>setError(e instanceof Error?e.message:"خطا در بارگذاری.")).finally(()=>setBusy(false));}}>به‌روزرسانی</button></div>
     {error&&<p className="order-error" role="alert">{error}</p>}
     {photos.length===0
       ? <div className="panel"><p>عکس خصوصی ثبت‌شده‌ای وجود ندارد یا کلیدهای فضای ذخیره‌سازی هنوز تنظیم نشده‌اند.</p></div>
