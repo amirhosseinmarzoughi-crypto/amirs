@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import SignOutButton from "@/components/auth/SignOutButton";
 import ClaimOrderForm from "@/components/claim-order-form";
 import ClientCheckIn from "@/components/client-check-in";
+import ClientProgressPhotos from "@/components/client-progress-photos";
 import { getVerifiedClientAccount } from "@/lib/auth/client-account";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +55,7 @@ export default async function EnglishClientDashboard() {
       </article>)}</div>}
     </section>
     <ClientCheckIn locale="en" />
+    <ClientProgressPhotos locale="en" />
 
     <section className="client-dashboard-section"><h2>My orders</h2>
       {orders.length===0?<div className="panel"><p>Orders submitted while signed in will appear here. You can still track other orders with the order code and phone number.</p><Link className="btn secondary dark-text" href="/en/order">Track an order</Link></div>:<div className="admin-order-list">{orders.map(o=><article className="panel admin-order" key={o.orderNumber}>
@@ -69,7 +71,7 @@ export default async function EnglishClientDashboard() {
         <ClaimOrderForm locale="en" />
       </div>
     </section>
-    <div className="band"><h2>Privacy</h2><p>Program information is shown only after signing in to its verified account. Private PDF delivery and photo uploads will remain disabled until private storage and access controls are fully implemented.</p></div>
+    <div className="band"><h2>Privacy</h2><p>Program information and progress photos are available only through verified account access. Photo uploads activate after the private storage credentials are configured on the Worker.</p></div>
     <div className="actions"><Link className="text-link" href="/en">Back to home</Link></div>
   </div></main>;
 }
