@@ -61,13 +61,13 @@ export async function putPrivateObject(objectKey: string, body: Uint8Array, cont
   }));
 }
 
-export async function createPrivateDownloadUrl(objectKey: string, disposition: "inline" | "attachment" = "inline") {
+export async function createPrivateDownloadUrl(objectKey: string, disposition: "inline" | "attachment" = "inline", fileName?: string) {
   const client = storageClient();
   return getSignedUrl(client, new GetObjectCommand({
     Bucket: PRIVATE_BUCKET,
     Key: objectKey,
     ResponseCacheControl: "private, no-store",
-    ResponseContentDisposition: disposition
+    ResponseContentDisposition: fileName ? `${disposition}; filename="${fileName}"` : disposition
   }), { expiresIn: URL_TTL_SECONDS });
 }
 
