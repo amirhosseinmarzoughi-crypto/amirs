@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 async function adminSession() {
   const { data: session } = await auth.getSession();
-  const user = session?.user as typeof session.user & { role?: string } | null;
+  const user = session?.user as ({ id: string; role?: string } | undefined);
   return user?.role === "admin" ? user : null;
 }
 
