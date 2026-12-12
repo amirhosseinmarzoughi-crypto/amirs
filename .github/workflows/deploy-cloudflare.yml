@@ -79,8 +79,37 @@ jobs:
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
+      - name: Set branded free workers.dev subdomain
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          current_response="$RUNNER_TEMP/workers-subdomain-current.json"
+          curl --silent --show-error --output "$current_response" --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api"
+          current="$(jq -r '.result.subdomain // empty' "$current_response")"
+          if [ -z "$current" ]; then
+            echo "Could not read the current workers.dev subdomain."
+            cat "$current_response"
+            exit 1
+          fi
+          target="tanora"
+          active="$current"
+          if [ "$current" != "$target" ]; then
+            update_response="$RUNNER_TEMP/workers-subdomain-update.json"
+            code="$(curl --silent --show-error --output "$update_response" --write-out '%{http_code}' --request PUT "$api" --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" --header 'Content-Type: application/json' --data '{"subdomain":"tanora"}')"
+            if [ "$code" = "200" ] && jq -e '.success == true and .result.subdomain == "tanora"' "$update_response" >/dev/null; then
+              active="tanora"
+              echo "workers.dev account subdomain changed to tanora."
+            else
+              echo "::warning::Could not change the free workers.dev suffix; keeping the existing account suffix."
+              jq -c '{success, errors}' "$update_response" || true
+            fi
+          fi
+          echo "TANORA_SITE_URL=https://tanora-health.$active.workers.dev" >> "$GITHUB_ENV"
+          echo "TANORA site URL selected: https://tanora-health.$active.workers.dev"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Deploy Worker
-        run: npm run deploy
+        run: NEXT_PUBLIC_SITE_URL="$TANORA_SITE_URL" npm run deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -111,8 +140,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base="https://tanora-health.amirhosseinmarzoughi.workers.dev"
-          for path in / /en /tools /programs /consultation /news /auth/sign-in /auth/sign-up /auth/verify; do
+          base="$TANORA_SITE_URL"
+          for path in / /en /tools /programs /consultation /news /order /en/order /auth/sign-in /auth/sign-up /auth/verify; do
             code="$(curl --silent --show-error --location --retry 5 --retry-delay 5 --retry-all-errors --output /tmp/tanora-page.html --write-out '%{http_code}' "$base$path")"
             echo "$path -> HTTP $code"
             if [ "$code" != "200" ]; then

@@ -36,6 +36,7 @@ Never put database URLs, API keys, or cron tokens in GitHub commits, public Wran
 - Educational adult BMR/TDEE/BMI calculator and Persian macro estimate.
 - TANORA AI interface with a server-side provider adapter.
 - Consultation form/API with minimum age, Tehran-time age validation and guardian consent confirmation rules.
+- Manual bank-transfer order flow: customer order request, owner-set price, per-order card details, customer transfer reference, and manual owner approval. No online payment gateway is connected.
 - Prisma schema for clients, products, orders, payments, programs, check-ins, photo metadata, news and articles.
 - Database-backed news and science-journal display pages with source attribution and individual article pages.
 - Initial scheduled RSS news ingestion: auto-publishes validated feed items without manual owner approval, up to 20 per Tehran day and 3 per run. Requires the production domain, database, AI provider and GitHub secrets.
@@ -53,13 +54,13 @@ Latest passing run: [GitHub Actions 48053634901](https://github.com/amirhosseinm
 - Persian: Peyda headings, Vazirmatn body
 - English: Manrope headings, Inter body
 - Slogan: CHANGE WITH SCIENCE.
-- Target domain: `tanorahealth.com`
+- Free Cloudflare Workers URL: `tanora-health.<account-subdomain>.workers.dev`. Deployment attempts to set the account subdomain to `tanora` if available; otherwise it safely keeps the existing free suffix. No paid domain is required for the initial launch.
 - Instagram: `tanora.health`
 - Phone: `09113898183`
 
 See [TANORA-OWNER-BRIEF.md](./TANORA-OWNER-BRIEF.md) and [IMPLEMENTATION-STATUS.md](./IMPLEMENTATION-STATUS.md) for full scope and remaining production work.
 
 ## Required before public launch
-OTP authentication, role-based client/admin access, private progress-photo storage, protected PDF delivery, paid checkout and verified Iranian payment gateways, AI-provider configuration, article research/generation workflow, expanded verified news sources, admin CMS, backups, monitoring, domain/DNS and Iranian network reachability tests.
+Owner account registration and admin-role promotion, full role-based client access, private progress-photo storage, protected PDF delivery, downloadable program fulfillment, verified Iranian payment gateway (not required for the current manual card-transfer flow), article research/generation workflow, expanded verified news sources, full editorial CMS, backups, monitoring and Iranian network reachability tests.
 
 Never commit API keys, database credentials, tokens, private client data or body photos.

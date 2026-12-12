@@ -15,3 +15,33 @@
 .admin-section{margin-top:24px}
 .admin-section h2{color:var(--forest)}
 @media(max-width:700px){.auth-wrap{width:92%}.admin-head{align-items:flex-start}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* TANORA order portal and owner controls */
+.dark-text{color:var(--forest)!important}
+.order-panel{margin:28px 0}
+.order-code{margin-top:22px;padding:18px;background:#edf0e9;border-right:3px solid var(--bronze)}
+.order-code div{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0}
+.order-code code{font-size:17px;font-weight:800;letter-spacing:1px;color:var(--forest)}
+.order-result{margin-top:22px;padding:20px;background:#f4f4ed;border:1px solid var(--line)}
+.order-result-head{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.order-result-head h3{margin:8px 0;color:var(--forest);font-family:Manrope,Vazirmatn,sans-serif}
+.order-result-head>strong{color:var(--forest);background:#e5ebe2;padding:8px 12px;border-radius:3px;font-size:13px}
+.order-amount{font-size:16px!important;color:var(--forest)!important}
+.order-amount strong{font-size:21px}
+.bank-instructions{margin:16px 0;padding:18px;background:#fffdf8;border:1px solid var(--line)}
+.bank-instructions h4,.payment-report h4{color:var(--forest);margin:0 0 12px}
+.card-number-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#eef0e8;padding:14px;margin:12px 0}
+.card-number-row strong{font:800 21px Manrope,sans-serif;letter-spacing:1px;color:var(--forest)}
+.payment-report{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.order-error,.order-notice{margin:14px 0;padding:12px 14px;border-radius:3px;font-size:13px;line-height:1.9}
+.order-error{background:#fff0ed;border:1px solid #e8b9ad;color:#8d2f20}
+.order-notice{background:#edf3ea;border:1px solid #c9d8c6;color:#294735}
+.admin-workspace{margin-top:30px}
+.admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.admin-section-head h2,.admin-section h2{color:var(--forest)}
+.admin-order-list{display:grid;gap:14px;margin-top:16px}
+.admin-order{display:grid;gap:12px}
+.admin-order p{margin:0;line-height:1.9}
+.admin-order-actions{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.admin-order-actions .field{min-width:220px;flex:1}
+@media(max-width:600px){.order-result-head{align-items:flex-start;flex-direction:column}.card-number-row strong{font-size:17px}.admin-order-actions{align-items:stretch;flex-direction:column}.admin-order-actions .field{width:100%}}
