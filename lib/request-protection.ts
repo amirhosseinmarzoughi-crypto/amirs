@@ -32,5 +32,5 @@ export function normalizePhone(value: string): string {
     const code = digit.charCodeAt(0);
     return String(code >= 0x06f0 && code <= 0x06f9 ? code - 0x06f0 : code - 0x0660);
   });
-  return ascii.replace(/[^+\\d]/g, "");
+  return ascii.replace(/[^+\d]/g, "");
 }
