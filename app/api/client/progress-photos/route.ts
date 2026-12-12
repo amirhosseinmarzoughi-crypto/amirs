@@ -121,6 +121,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "برنامه انتخاب‌شده متعلق به این حساب یا فعال نیست." }, { status: 404 });
     }
 
+    const currentPhotoCount = await prisma.progressPhoto.count({ where: { userId: account.id, deletedAt: null } });
+    if (currentPhotoCount >= 40) return NextResponse.json({ error: "برای هر حساب حداکثر ۴۰ عکس پیشرفت نگهداری می‌شود. برای افزودن عکس جدید، یکی از عکس‌های قبلی را حذف کن." }, { status: 409 });
+
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!isValidProgressImage(file.type, bytes)) {
       return NextResponse.json({ error: "محتوای فایل با نوع تصویر اعلام‌شده مطابقت ندارد." }, { status: 400 });
