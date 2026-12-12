@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import SignOutButton from "@/components/auth/SignOutButton";
 import AdminDashboard from "@/components/admin-dashboard";
 import AdminProgramManager from "@/components/admin-program-manager";
+import AdminProgressPhotos from "@/components/admin-progress-photos";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "مدیریت TANORA" };
@@ -41,5 +42,6 @@ export default async function AdminPage() {
     </div>
     <AdminDashboard />
     <AdminProgramManager />
+    <AdminProgressPhotos />
   </div></main>;
 }
