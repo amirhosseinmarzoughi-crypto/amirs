@@ -64,7 +64,8 @@ export async function createPrivateDownloadUrl(objectKey: string) {
   const client = storageClient();
   return getSignedUrl(client, new GetObjectCommand({
     Bucket: PRIVATE_BUCKET,
-    Key: objectKey
+    Key: objectKey,
+    ResponseCacheControl: "private, no-store"
   }), { expiresIn: URL_TTL_SECONDS });
 }
 
