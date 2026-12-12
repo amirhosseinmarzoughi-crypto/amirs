@@ -7,21 +7,22 @@
 - Fonts: Peyda/Vazirmatn (Persian); Manrope/Inter (English).
 - Style: Minimal & Premium, science-based, professional, trustworthy.
 - Market/currency: Iran; Toman.
-- Domain: no paid domain will be purchased for launch. Use the free Cloudflare workers.dev subdomain; preferred account suffix `tanora` if available.
+- Launch URL: free Cloudflare workers.dev endpoint, currently https://tanora-health.amirhosseinmarzoughi.workers.dev. Preferred account suffix: tanora (only if available); no paid domain purchase for the initial launch.
 - Phone: 09113898183. Instagram: tanora.health. Telegram details pending.
 - Products: personalized nutrition, training, combined packages, one-to-one coaching.
 - Training: gym, home and calisthenics, beginner/intermediate/advanced.
 - Coaching terms: 1, 2, 3, 6, 12 months; weekly check-ins.
 - Personalization: allergies, food limitations, taste, budget and lifestyle considered.
-- Program files: view inside website and downloadable.
-- Prices: do not publish until approved.
+- Program files: view inside website and downloadable; protected delivery still needs implementation.
+- Prices: do not publish fixed prices until approved. The owner sets each manual-order price before the customer pays.
 - Coaches: no credentials displayed until verified details are provided.
 - Eligibility: 16+; ages 16–17 require guardian consent and guardian phone.
 - Progress photos: private, owner and client access only, saved for client progress history. Implement strict server authorization and private storage before accepting photos.
 - Body photo analysis: optional, descriptive and uncertain; not accurate measurement or diagnosis.
 - Free tools: BMR, TDEE, BMI, macros.
-- Editorial: target 10 science articles per week; up to 20 translated/summarized news items per day. News should publish automatically without manual owner approval only after automated verification of the source allowlist, original URL, publication date, event date when available, and duplicate checks. Unverifiable items must be held, never fabricated; 20/day is a ceiling rather than a forced quota. Science articles require traceable references and quality checks.
-- AI assistant: requires provider API credentials in server environment; never expose API key client-side.
+- Editorial: target 10 science articles per week; up to 20 translated/summarized news items per day. News should auto-publish only after source allowlist, original URL, publication date, event date when available and duplicate checks. Unverifiable items must be held, never fabricated; 20/day is a ceiling rather than a quota. Science articles require traceable references and quality checks.
+- AI assistant: Cloudflare Workers AI is the default backend; an external provider can be configured later. Never expose API keys client-side.
 - Refund intention: full refund if no change after one program period. Exact objective criteria, user adherence, check-ins and exclusions need drafting and legal review before showing as a binding guarantee.
-- Payments: manual card-to-card transfer only for the initial launch. Owner enters the card number and cardholder in the admin panel, sets the amount per order, then manually approves the transfer after checking the bank account. No payment gateway or automatic verification is connected.
-- Production follow-up: owner account registration and admin promotion, client roles and dashboards, private image storage, secure file delivery, editorial CMS, backup, monitoring and Iranian network reachability testing remain. Manual card-transfer order workflow is implemented; the owner must set their bank-card details in the admin panel.
+- Payments: manual card-to-card transfer for launch. Owner enters bank/card details and sets each order amount in the admin panel. Customer enters payer name and bank tracking/reference number. Owner checks the bank account and manually approves before the order is marked paid. No online payment gateway or automatic bank verification is connected.
+- Current owner actions after development: register and verify account, obtain admin role, enter card details, approve order prices and conduct one live end-to-end payment test.
+- Production follow-up: client dashboard, secure PDF/program delivery, private image storage, editorial CMS, backups, monitoring and Iranian-network reachability testing.

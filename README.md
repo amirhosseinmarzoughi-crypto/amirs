@@ -12,38 +12,49 @@ Bilingual Persian/English nutrition and fitness platform for the Iranian market.
 5. Run `npx prisma db push` for local prototyping, or use reviewed migrations for production.
 6. Run `npm run dev` and open http://localhost:3000.
 
-## Cloudflare Workers deployment
+## Free Cloudflare deployment
 
-TANORA uses the OpenNext Cloudflare adapter to run the existing Next.js App Router application on Cloudflare Workers.
+TANORA uses the OpenNext Cloudflare adapter to run the Next.js App Router application on Cloudflare Workers. No paid custom domain is required for the initial launch.
 
-1. Create a Cloudflare account and connect the repository, or authenticate locally with `npx wrangler login`.
-2. Add the runtime variables/secrets in the Cloudflare Worker settings:
-   - `DATABASE_URL`: Neon pooled connection string (hostname includes `-pooler`).
-   - `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`: server-side AI provider settings.
-   - `CRON_SECRET`: secret used by the scheduled news workflow. Set GitHub repository secrets `TANORA_SITE_URL` and `TANORA_CRON_SECRET` too; `TANORA_CRON_SECRET` must match the Worker `CRON_SECRET`.
-   - `NEXT_PUBLIC_SITE_URL`: public site URL.
-3. Keep `DIRECT_URL` private and use it only for Prisma CLI schema operations and migrations; it is not required by the running Worker.
-4. Run `npm run preview` to test the Worker locally, then `npm run deploy` to publish it.
-5. To deploy from GitHub Actions, add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then run the **Deploy TANORA to Cloudflare Workers** workflow manually.
+- Current free public URL: https://tanora-health.amirhosseinmarzoughi.workers.dev
+- Wrangler is configured with `workers_dev: true` and no custom-domain route. This avoids the previous failure caused by the unregistered `tanora-health.com` zone.
+- Cloudflare's account-level `workers.dev` suffix is configurable in the dashboard. The deployment workflow tries to create the preferred suffix `tanora`; Cloudflare currently rejects that API request because this account already has an associated subdomain. To remove the account label from the URL, the owner must use Workers & Pages → Change next to “Your subdomain” and choose `tanora` if available. This is free, but has not yet been done.
+- If the account suffix is changed manually, both the deployment and scheduled-news workflows resolve the current suffix from Cloudflare rather than hard-coding the old URL.
+- A custom `.com` domain requires owning/registering that domain and adding it as an active Cloudflare zone.
+
+### Deployment
+1. GitHub Actions deploys the Worker on pushes to `main`.
+2. The deploy workflow uses the existing GitHub repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DATABASE_URL` and `CRON_SECRET`.
+3. The runtime uses Neon's pooled `DATABASE_URL`. Keep any direct database URL private and use it only for schema operations.
+4. The news schedule uses `CRON_SECRET` and the Cloudflare API credentials to resolve the current free workers.dev host.
 
 Never put database URLs, API keys, or cron tokens in GitHub commits, public Wrangler vars, or client-side code.
 
-**Free-plan caveat:** Cloudflare Workers Free currently allows 100,000 requests per day, but the 10 ms CPU limit can be tight for server-side rendering and request handlers. Test the deployed pages and API routes under real traffic. If invocations exceed the CPU limit, the Worker returns a resource-limit error; upgrading is optional and must be approved by the owner.
-
 ## Current capabilities
 - TANORA-branded responsive landing page and Persian/English routes.
-- Personalized-program overview and coaching durations, with prices hidden until owner approval.
-- Educational adult BMR/TDEE/BMI calculator and Persian macro estimate.
-- TANORA AI interface with a server-side provider adapter.
-- Consultation form/API with minimum age, Tehran-time age validation and guardian consent confirmation rules.
-- Manual bank-transfer order flow: customer order request, owner-set price, per-order card details, customer transfer reference, and manual owner approval. No online payment gateway is connected.
-- Prisma schema for clients, products, orders, payments, programs, check-ins, photo metadata, news and articles.
+- Personalized nutrition, training, combined-plan and one-to-one coaching request flow. Prices are assigned by the owner per order rather than invented or publicly displayed.
+- Educational BMR/TDEE/BMI and macro calculators.
+- TANORA AI chat endpoint using Cloudflare Workers AI by default, with optional server-side external provider configuration.
+- Consultation form/API with minimum age 16, Tehran-time age validation and guardian consent rules for ages 16–17.
+- Email/password registration, sign-in and email OTP verification through Neon Auth.
+- Manual card-to-card order workflow:
+  1. Customer submits an order request and receives an order number.
+  2. Owner reviews the request, sets its price in Toman and configures the destination card in the admin panel.
+  3. Customer looks up the order using the order number and phone number, views the card details and submits the payer name and bank tracking/reference number.
+  4. The order remains unconfirmed until the owner checks the bank account and manually approves the transfer.
+  5. Only after approval does the order become paid; the owner can then mark it delivered.
+- Admin dashboard for bank-card settings and manual order review. The owner's verified Neon Auth account still needs to be promoted to the `admin` role.
+- PostgreSQL schema for clients, orders, programs, check-ins, progress-photo metadata, editorial sources, news, articles, manual orders, bank settings and audit logs.
 - Database-backed news and science-journal display pages with source attribution and individual article pages.
-- Initial scheduled RSS news ingestion: auto-publishes validated feed items without manual owner approval, up to 20 per Tehran day and 3 per run. Requires the production domain, database, AI provider and GitHub secrets.
+- Scheduled RSS ingestion with source-host allowlists, publication-date checks and duplicate checks. Recent scheduled runs have succeeded on the free workers.dev host.
 - GitHub Actions CI for dependency installation, type checking and production build.
 
-## Verified build
-Latest passing run: [GitHub Actions 48053634901](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48053634901).
+## Database
+The Neon project is provisioned. The additional `ManualOrder` and `BankSettings` tables required by the card-transfer workflow have been created on the Neon primary branch. An idempotent Prisma migration is stored under `prisma/migrations` to document the schema change and support future setup.
+
+## Latest verification
+- CI: [run 106](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48944462478) — passed.
+- Cloudflare deployment: [run 74](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48944462506) — passed; public pages, order pages, Neon health, AI API and authentication smoke tests passed.
 
 ## Brand
 - Forest Green `#243A30`
@@ -54,13 +65,19 @@ Latest passing run: [GitHub Actions 48053634901](https://github.com/amirhosseinm
 - Persian: Peyda headings, Vazirmatn body
 - English: Manrope headings, Inter body
 - Slogan: CHANGE WITH SCIENCE.
-- Free Cloudflare Workers URL: `tanora-health.<account-subdomain>.workers.dev`. Deployment attempts to set the account subdomain to `tanora` if available; otherwise it safely keeps the existing free suffix. No paid domain is required for the initial launch.
 - Instagram: `tanora.health`
 - Phone: `09113898183`
 
-See [TANORA-OWNER-BRIEF.md](./TANORA-OWNER-BRIEF.md) and [IMPLEMENTATION-STATUS.md](./IMPLEMENTATION-STATUS.md) for full scope and remaining production work.
+See [TANORA-OWNER-BRIEF.md](./TANORA-OWNER-BRIEF.md) and [IMPLEMENTATION-STATUS.md](./IMPLEMENTATION-STATUS.md) for scope and remaining production work.
 
-## Required before public launch
-Owner account registration and admin-role promotion, full role-based client access, private progress-photo storage, protected PDF delivery, downloadable program fulfillment, verified Iranian payment gateway (not required for the current manual card-transfer flow), article research/generation workflow, expanded verified news sources, full editorial CMS, backups, monitoring and Iranian network reachability tests.
+## Still required before full commercial operation
+- Owner registration, email verification and admin-role promotion.
+- Owner entry of the real card number and cardholder name, followed by a live end-to-end order test.
+- Client accounts/dashboard, program creation and secure program delivery.
+- Private object storage and authorization for progress photos. Do not collect body photos yet.
+- Protected PDF delivery and a complete content-management workflow.
+- Expanded, verified nutrition/research news sources and the weekly science-article production workflow.
+- Backups, operational monitoring and Iranian-network reachability tests.
+- A registered custom domain is optional for the first free launch, but recommended for a serious public business.
 
 Never commit API keys, database credentials, tokens, private client data or body photos.
