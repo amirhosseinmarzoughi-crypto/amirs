@@ -9,14 +9,24 @@ type Order = {
   durationMonths: number | null; amountToman: string | null; status: string; message: string | null;
   payerName: string | null; trackingCode: string | null; createdAt: string;
 };
+type Consultation = {
+  id: string; name: string; phone: string; birthDate: string; guardianPhone: string | null;
+  goal: string; dietaryNotes: string | null; message: string | null;
+  contactChannel: string; contactHandle: string | null; language: string;
+  status: string; createdAt: string;
+};
 const statusFa: Record<string,string> = {
   REQUESTED:"درخواست جدید", AWAITING_PAYMENT:"در انتظار واریز", PAYMENT_REPORTED:"اعلام واریز؛ منتظر تأیید",
   PAID:"پرداخت تأییدشده", COMPLETED:"تکمیل‌شده", CANCELLED:"لغوشده"
+};
+const consultationStatusFa: Record<string,string> = {
+  NEW:"درخواست جدید", IN_REVIEW:"در حال بررسی", CONTACTED:"تماس‌گرفته‌شده", CLOSED:"بسته‌شده"
 };
 
 export default function AdminDashboard() {
   const [settings,setSettings]=useState<Settings>({bankName:"",cardNumber:"",cardHolder:"",instructionsFa:"",instructionsEn:""});
   const [orders,setOrders]=useState<Order[]>([]);
+  const [consultations,setConsultations]=useState<Consultation[]>([]);
   const [amounts,setAmounts]=useState<Record<string,string>>({});
   const [notes,setNotes]=useState<Record<string,string>>({});
   const [busy,setBusy]=useState(false);
@@ -25,11 +35,16 @@ export default function AdminDashboard() {
 
   async function load() {
     setError("");
-    const [s,o]=await Promise.all([fetch("/api/admin/bank-settings",{cache:"no-store"}),fetch("/api/admin/orders",{cache:"no-store"})]);
-    const sd=await s.json(), od=await o.json();
-    if(!s.ok||!o.ok) throw new Error(sd.error||od.error||"دسترسی مدیریت تأیید نشد.");
+    const [s,o,c]=await Promise.all([
+      fetch("/api/admin/bank-settings",{cache:"no-store"}),
+      fetch("/api/admin/orders",{cache:"no-store"}),
+      fetch("/api/admin/consultations",{cache:"no-store"})
+    ]);
+    const sd=await s.json(), od=await o.json(), cd=await c.json();
+    if(!s.ok||!o.ok||!c.ok) throw new Error(sd.error||od.error||cd.error||"دسترسی مدیریت تأیید نشد.");
     setSettings(sd.settings||{bankName:"",cardNumber:"",cardHolder:"",instructionsFa:"",instructionsEn:""});
     setOrders(od.orders||[]);
+    setConsultations(cd.requests||[]);
     setAmounts(Object.fromEntries((od.orders||[]).map((x:Order)=>[x.id,x.amountToman||""])));
   }
   useEffect(()=>{load().catch(e=>setError(e.message||"بارگذاری ناموفق بود."));},[]);
@@ -52,6 +67,17 @@ export default function AdminDashboard() {
       setMessage("وضعیت سفارش به‌روزرسانی شد.");
       await load();
     } catch(e) {setError(e instanceof Error?e.message:"خطا در تغییر سفارش.");}
+    finally{setBusy(false);}
+  }
+
+  async function updateConsultation(item:Consultation,status:string) {
+    setBusy(true);setError("");setMessage("");
+    try {
+      const r=await fetch("/api/admin/consultations",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,status})});
+      const d=await r.json();if(!r.ok)throw new Error(d.error||"تغییر وضعیت درخواست مشاوره انجام نشد.");
+      setMessage("وضعیت درخواست مشاوره به‌روزرسانی شد.");
+      await load();
+    } catch(e) {setError(e instanceof Error?e.message:"خطا در تغییر وضعیت درخواست.");}
     finally{setBusy(false);}
   }
 
@@ -89,6 +115,30 @@ export default function AdminDashboard() {
         </div>}
         {order.status==="PAID"&&<button className="btn" type="button" disabled={busy} onClick={()=>action(order,"DELIVER")}>علامت‌گذاری به‌عنوان تحویل‌شده</button>}
       </article>)}</div>}
+    </section>
+    <section className="admin-section">
+      <div className="admin-section-head">
+        <h2>درخواست‌های مشاوره</h2>
+        <span className="notice">{consultations.length} درخواست اخیر</span>
+      </div>
+      {consultations.length===0 ? <div className="panel"><p>هنوز درخواست مشاوره‌ای ثبت نشده است.</p></div> : <div className="admin-order-list">
+        {consultations.map(item=><article className="panel admin-order" key={item.id}>
+          <div className="order-result-head">
+            <div><span className="eyebrow">{consultationStatusFa[item.status]||item.status}</span><h3>{item.name}</h3></div>
+            <strong dir="ltr">{item.phone}</strong>
+          </div>
+          <p>هدف: <strong>{item.goal}</strong> · تاریخ درخواست: {new Date(item.createdAt).toLocaleDateString("fa-IR")}</p>
+          <p>راه ارتباطی: {item.contactChannel==="instagram"?"اینستاگرام":item.contactChannel==="telegram"?"تلگرام":"تماس تلفنی"}{item.contactHandle?" · "+item.contactHandle:""}</p>
+          {item.guardianPhone&&<p>شماره والد/سرپرست: <span dir="ltr">{item.guardianPhone}</span></p>}
+          {item.dietaryNotes&&<p>ملاحظات تغذیه: {item.dietaryNotes}</p>}
+          {item.message&&<p>پیام: {item.message}</p>}
+          {item.status!=="CLOSED"&&<div className="admin-order-actions">
+            {item.status==="NEW"&&<button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>updateConsultation(item,"IN_REVIEW")}>شروع بررسی</button>}
+            {item.status!=="CONTACTED"&&<button className="btn" type="button" disabled={busy} onClick={()=>updateConsultation(item,"CONTACTED")}>تماس گرفتم</button>}
+            <button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>updateConsultation(item,"CLOSED")}>بستن درخواست</button>
+          </div>}
+        </article>)}
+      </div>}
     </section>
     {error&&<p className="order-error" role="alert">{error}</p>}
     {message&&<p className="order-notice" role="status">{message}</p>}
