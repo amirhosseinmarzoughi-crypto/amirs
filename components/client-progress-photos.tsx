@@ -120,7 +120,7 @@ export default function ClientProgressPhotos({ locale = "fa" }: { locale?: "fa" 
     {photos.length===0
       ? <div className="panel"><p>{en?"No progress photos yet.":"هنوز عکسی برای پیشرفت ثبت نشده است."}</p></div>
       : <div className="progress-photo-grid">{photos.map(photo=><article className="panel progress-photo-card" key={photo.id}>
-        <img src={photo.url} alt={en?"Private progress photo":"عکس پیشرفت خصوصی"} loading="lazy"/>
+        <img src={photo.url} alt={en?"Private progress photo":"عکس پیشرفت خصوصی"} loading="lazy" referrerPolicy="no-referrer"/>
         <div className="order-result-head"><span>{date(photo.uploadedAt)}</span><button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>remove(photo)}>{en?"Delete":"حذف"}</button></div>
         <small>{(photo.byteSize/1024/1024).toFixed(1)} MB</small>
       </article>)}</div>}
