@@ -13,13 +13,15 @@ type RateLimitEnv = Record<RateLimitName, RateLimitBinding | undefined>;
 
 export async function checkIpRateLimit(
   request: Request,
-  bindingName: RateLimitName
+  bindingName: RateLimitName,
+  keyPrefix = "default"
 ): Promise<"allowed" | "limited" | "unavailable"> {
   try {
     const env = getCloudflareContext().env as unknown as RateLimitEnv;
     const limiter = env[bindingName];
     if (!limiter) return process.env.NODE_ENV === "production" ? "unavailable" : "allowed";
-    const key = request.headers.get("cf-connecting-ip") || "unknown-client";
+    const ip = request.headers.get("cf-connecting-ip") || "unknown-client";
+    const key = keyPrefix + ":" + ip;
     const result = await limiter.limit({ key });
     return result.success ? "allowed" : "limited";
   } catch {
