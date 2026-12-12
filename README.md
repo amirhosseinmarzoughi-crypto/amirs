@@ -54,7 +54,7 @@ Latest passing run: [GitHub Actions 48053634901](https://github.com/amirhosseinm
 - Persian: Peyda headings, Vazirmatn body
 - English: Manrope headings, Inter body
 - Slogan: CHANGE WITH SCIENCE.
-- Free public URL: `https://tanora-health.tanora.workers.dev` when the branded Cloudflare account suffix is available; otherwise the current account `workers.dev` suffix remains. No paid domain is required for the initial launch.
+- Free Cloudflare Workers URL: `tanora-health.<account-subdomain>.workers.dev`. Deployment attempts to set the account subdomain to `tanora` if available; otherwise it safely keeps the existing free suffix. No paid domain is required for the initial launch.
 - Instagram: `tanora.health`
 - Phone: `09113898183`
 
