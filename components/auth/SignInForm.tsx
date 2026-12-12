@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth/client";
 
-export default function SignInForm() {
+export default function SignInForm({ redirectTo = "/dashboard" }: { redirectTo?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +22,7 @@ export default function SignInForm() {
         setError(result.error.message || "ورود انجام نشد. اطلاعات را بررسی کن.");
         return;
       }
-      router.replace("/dashboard");
+      router.replace(redirectTo);
       router.refresh();
     } catch {
       setError("ارتباط با سرویس ورود برقرار نشد. دوباره تلاش کن.");

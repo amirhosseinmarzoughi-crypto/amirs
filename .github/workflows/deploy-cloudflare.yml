@@ -199,16 +199,18 @@ jobs:
             exit 1
           fi
 
-          admin_code="$(curl --silent --show-error --output /tmp/tanora-admin.html --write-out '%{http_code}' "$base/admin")"
-          echo "/admin unauthenticated guard -> HTTP $admin_code"
-          if [ "$admin_code" != "307" ] && [ "$admin_code" != "302" ]; then
-            echo "Admin page did not redirect unauthenticated visitors to sign-in."
-            head -c 800 /tmp/tanora-admin.html || true
-            exit 1
-          fi
+          for protected_path in /admin /dashboard /en/dashboard; do
+            protected_code="$(curl --silent --show-error --output /tmp/tanora-protected.html --write-out '%{http_code}' "$base$protected_path")"
+            echo "$protected_path unauthenticated guard -> HTTP $protected_code"
+            if [ "$protected_code" != "307" ] && [ "$protected_code" != "302" ]; then
+              echo "$protected_path did not redirect unauthenticated visitors to sign-in."
+              head -c 800 /tmp/tanora-protected.html || true
+              exit 1
+            fi
+          done
 
           echo "All public-page and API smoke tests passed."
-          for path in /auth/sign-in /auth/sign-up /auth/verify /admin; do
+          for path in /auth/sign-in /auth/sign-up /auth/verify /admin /dashboard /en/dashboard; do
             code="$(curl --silent --show-error --location --output /tmp/tanora-auth-page.html --write-out '%{http_code}' "$base$path")"
             echo "$path -> HTTP $code"
             if [ "$code" != "200" ]; then
