@@ -26,6 +26,10 @@ export async function POST(request: Request) {
   if (!isPrivateStorageConfigured()) {
     return NextResponse.json({ error: "کلیدهای فضای خصوصی هنوز روی Worker تنظیم نشده‌اند." }, { status: 503 });
   }
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength && contentLength > MAX_PROGRAM_PDF_BYTES + 1024 * 1024) {
+    return NextResponse.json({ error: "حجم درخواست بیش از حد مجاز است." }, { status: 413 });
+  }
 
   let uploadedKey = "";
   try {
