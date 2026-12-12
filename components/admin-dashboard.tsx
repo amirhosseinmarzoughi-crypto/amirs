@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 type Settings = { bankName: string | null; cardNumber: string | null; cardHolder: string | null; instructionsFa: string | null; instructionsEn: string | null };
 type Order = {
@@ -33,7 +34,7 @@ export default function AdminDashboard() {
   }
   useEffect(()=>{load().catch(e=>setError(e.message||"بارگذاری ناموفق بود."));},[]);
 
-  async function saveBank(e:React.FormEvent<HTMLFormElement>) {
+  async function saveBank(e:FormEvent<HTMLFormElement>) {
     e.preventDefault();setBusy(true);setError("");setMessage("");
     try {
       const r=await fetch("/api/admin/bank-settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(settings)});
