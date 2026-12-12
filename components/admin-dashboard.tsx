@@ -110,7 +110,7 @@ export default function AdminDashboard() {
   async function saveArticle(e:FormEvent<HTMLFormElement>) {
     e.preventDefault();setBusy(true);setError("");setMessage("");
     try {
-      const payload={...articleForm,references:articleForm.references.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean)};
+      const payload={...articleForm,references:articleForm.references.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};
       const r=await fetch("/api/admin/articles",{method:editingArticleId?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(editingArticleId?{...payload,id:editingArticleId}:payload)});
       const d=await r.json();if(!r.ok)throw new Error(d.error||"ذخیره مقاله ناموفق بود.");
       setArticleForm(emptyArticleForm);setEditingArticleId("");
@@ -126,7 +126,7 @@ export default function AdminDashboard() {
       slug:item.slug,titleFa:item.titleFa,titleEn:item.titleEn||"",
       summaryFa:item.summaryFa,summaryEn:item.summaryEn||"",
       bodyFa:item.bodyFa,bodyEn:item.bodyEn||"",
-      category:item.category,references:Array.isArray(item.references)?item.references.join("\\n"):""
+      category:item.category,references:Array.isArray(item.references)?item.references.join("\n"):""
     });
   }
 
