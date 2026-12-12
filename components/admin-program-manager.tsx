@@ -12,7 +12,8 @@ const statusLabel: Record<string,string> = { DRAFT:"پیش‌نویس", ACTIVE:"
 
 export default function AdminProgramManager() {
   const [clients,setClients]=useState<Client[]>([]);
-  const [programs,setPrograms]=useState<Program[]>([]);\n  const [checkIns,setCheckIns]=useState<CheckIn[]>([]);
+  const [programs,setPrograms]=useState<Program[]>([]);
+  const [checkIns,setCheckIns]=useState<CheckIn[]>([]);
   const [form,setForm]=useState(emptyForm);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -23,7 +24,8 @@ export default function AdminProgramManager() {
     const d=await r.json();
     if(!r.ok) throw new Error(d.error||"بارگذاری برنامه‌ها ناموفق بود.");
     setClients(d.clients||[]);
-    setPrograms(d.programs||[]);\n    setCheckIns(d.checkIns||[]);
+    setPrograms(d.programs||[]);
+    setCheckIns(d.checkIns||[]);
     if(!form.userId && d.clients?.[0]) setForm(current=>({...current,userId:d.clients[0].id}));
   }
   useEffect(()=>{load().catch(e=>setError(e.message||"خطا در بارگذاری."));},[]);
