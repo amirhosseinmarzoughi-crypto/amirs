@@ -312,6 +312,10 @@ model ManualOrder {
   name           String
   phone          String
   email          String?
+  birthDate      DateTime?
+  guardianPhone  String?
+  guardianConsentAt DateTime?
+  privacyConsentAt DateTime?
   programName    String
   programKind    String
   durationMonths Int?
