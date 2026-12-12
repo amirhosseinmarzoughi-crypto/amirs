@@ -8,6 +8,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export const PRIVATE_BUCKET = "tanora-private";
 export const MAX_PROGRESS_PHOTO_BYTES = 10 * 1024 * 1024;
+export const MAX_PROGRAM_PDF_BYTES = 20 * 1024 * 1024;
 const URL_TTL_SECONDS = 300;
 
 let cachedClient: S3Client | null = null;
@@ -60,12 +61,13 @@ export async function putPrivateObject(objectKey: string, body: Uint8Array, cont
   }));
 }
 
-export async function createPrivateDownloadUrl(objectKey: string) {
+export async function createPrivateDownloadUrl(objectKey: string, disposition: "inline" | "attachment" = "inline") {
   const client = storageClient();
   return getSignedUrl(client, new GetObjectCommand({
     Bucket: PRIVATE_BUCKET,
     Key: objectKey,
-    ResponseCacheControl: "private, no-store"
+    ResponseCacheControl: "private, no-store",
+    ResponseContentDisposition: disposition
   }), { expiresIn: URL_TTL_SECONDS });
 }
 
@@ -107,4 +109,18 @@ export function isValidProgressImage(contentType: string, bytes: Uint8Array) {
 export function isOwnedProgressKey(objectKey: string, userId: string) {
   return objectKey.startsWith(`progress/${userId}/`) &&
     /^progress\/[^/]+\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(objectKey);
+}
+
+export function privateProgramFileKey(programId: string) {
+  return `programs/${programId}/${crypto.randomUUID()}.pdf`;
+}
+
+export function isProgramFileKey(objectKey: string, programId: string) {
+  return objectKey.startsWith(`programs/${programId}/`) &&
+    /^programs\/[^/]+\/[0-9a-f-]{36}\.pdf$/i.test(objectKey);
+}
+
+export function isValidPdf(bytes: Uint8Array) {
+  const header = String.fromCharCode(...bytes.subarray(0, 5));
+  return bytes.length >= 5 && header === "%PDF-";
 }
