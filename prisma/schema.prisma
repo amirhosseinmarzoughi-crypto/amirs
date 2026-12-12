@@ -72,8 +72,9 @@ enum EditorialCategory {
 
 model User {
   id                  String            @id @default(cuid())
-  phone               String            @unique
+  phone               String?           @unique
   email               String?           @unique
+  authUserId          String?           @unique
   fullName            String?
   birthDate           DateTime?
   guardianPhone       String?
@@ -86,6 +87,7 @@ model User {
   checkIns            CheckIn[]
   progressPhotos      ProgressPhoto[]
   orders              Order[]
+  manualOrders        ManualOrder[]
   articles            Article[]         @relation("ArticleAuthor")
   reviewedNews         NewsItem[]        @relation("NewsReviewer")
   reviewedArticles    Article[]         @relation("ArticleReviewer")
@@ -309,6 +311,8 @@ model Article {
 model ManualOrder {
   id             String   @id @default(cuid())
   orderNumber    String   @unique
+  accountUserId  String?
+  accountUser    User?    @relation(fields: [accountUserId], references: [id], onDelete: SetNull)
   name           String
   phone          String
   email          String?
@@ -333,6 +337,7 @@ model ManualOrder {
 
   @@index([status, createdAt])
   @@index([phone, createdAt])
+  @@index([accountUserId, createdAt])
 }
 
 model BankSettings {

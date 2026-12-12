@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/prisma";
 import SignOutButton from "@/components/auth/SignOutButton";
 import AdminDashboard from "@/components/admin-dashboard";
+import AdminProgramManager from "@/components/admin-program-manager";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "مدیریت TANORA" };
@@ -39,5 +40,6 @@ export default async function AdminPage() {
       <article className="card"><span className="number">05</span><h3>سفارش‌های دستی</h3><strong>{manualOrders}</strong></article>
     </div>
     <AdminDashboard />
+    <AdminProgramManager />
   </div></main>;
 }

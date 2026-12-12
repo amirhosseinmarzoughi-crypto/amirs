@@ -22,7 +22,7 @@ export default function SignInForm() {
         setError(result.error.message || "ورود انجام نشد. اطلاعات را بررسی کن.");
         return;
       }
-      router.replace("/admin");
+      router.replace("/dashboard");
       router.refresh();
     } catch {
       setError("ارتباط با سرویس ورود برقرار نشد. دوباره تلاش کن.");

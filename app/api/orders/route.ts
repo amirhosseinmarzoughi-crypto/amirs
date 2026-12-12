@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { getVerifiedClientAccount } from "@/lib/auth/client-account";
 import { checkIpRateLimit, normalizePhone } from "@/lib/request-protection";
 
 export const dynamic = "force-dynamic";
@@ -60,9 +61,11 @@ export async function POST(request: Request) {
   const orderNumber = "TN-" + day + "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
 
   try {
+    const clientAccount = await getVerifiedClientAccount();
     await prisma.manualOrder.create({
       data: {
         orderNumber,
+        accountUserId: clientAccount?.id ?? null,
         name: data.name,
         phone,
         birthDate,

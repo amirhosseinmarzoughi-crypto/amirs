@@ -45,3 +45,13 @@
 .admin-order-actions{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
 .admin-order-actions .field{min-width:220px;flex:1}
 @media(max-width:600px){.order-result-head{align-items:flex-start;flex-direction:column}.card-number-row strong{font-size:17px}.admin-order-actions{align-items:stretch;flex-direction:column}.admin-order-actions .field{width:100%}}
+
+/* TANORA client dashboard */
+.client-dashboard-section{margin:30px 0}
+.client-program-list{display:grid;gap:18px;margin-top:16px}
+.client-program-card{display:grid;gap:12px}
+.client-program-card h2{color:var(--forest);margin:8px 0}
+.client-plan-section{padding:18px;background:#f4f4ed;border:1px solid var(--line);margin-top:8px}
+.client-plan-section h3{color:var(--forest);margin-bottom:12px}
+.client-plan-section pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:2.1;color:var(--charcoal);margin:0}
+.client-program-card .order-result-head>strong{color:var(--forest);background:#e5ebe2;padding:8px 12px;border-radius:3px;font-size:13px}
