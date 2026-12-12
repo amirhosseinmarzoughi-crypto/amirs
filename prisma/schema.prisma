@@ -305,6 +305,42 @@ model Article {
   @@index([category, status])
 }
 
+
+model ManualOrder {
+  id             String   @id @default(cuid())
+  orderNumber    String   @unique
+  name           String
+  phone          String
+  email          String?
+  programName    String
+  programKind    String
+  durationMonths Int?
+  message        String?
+  amountToman    BigInt?
+  status         String   @default("REQUESTED")
+  payerName      String?
+  trackingCode   String?
+  paidAt         DateTime?
+  approvedAt     DateTime?
+  deliveredAt    DateTime?
+  adminNote      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([phone, createdAt])
+}
+
+model BankSettings {
+  id             String   @id @default("default")
+  bankName       String?
+  cardNumber     String?
+  cardHolder     String?
+  instructionsFa String?
+  instructionsEn String?
+  updatedAt      DateTime @updatedAt
+}
+
 model AuditLog {
   id            String   @id @default(cuid())
   actorId       String?
