@@ -6,36 +6,17 @@ import { prisma } from "@/lib/prisma";
 import { checkIpRateLimit } from "@/lib/request-protection";
 import {
   createPrivateDownloadUrl,
-  createPrivateUploadUrl,
   deletePrivateObject,
-  inspectPrivateObject,
   isOwnedProgressKey,
+  isValidProgressImage,
   MAX_PROGRESS_PHOTO_BYTES,
   privateObjectKey,
   progressPhotoExtensions,
+  putPrivateObject,
   PrivateStorageNotConfiguredError
 } from "@/lib/private-storage";
 
 export const dynamic = "force-dynamic";
-
-const imageTypes = ["image/jpeg", "image/png", "image/webp"] as const;
-
-const startSchema = z.object({
-  action: z.literal("start"),
-  consent: z.literal(true),
-  contentType: z.enum(imageTypes),
-  byteSize: z.number().int().positive().max(MAX_PROGRESS_PHOTO_BYTES),
-  programId: z.string().min(8).max(100).optional()
-});
-
-const completeSchema = z.object({
-  action: z.literal("complete"),
-  consent: z.literal(true),
-  objectKey: z.string().min(20).max(300),
-  programId: z.string().min(8).max(100).optional()
-});
-
-const requestSchema = z.discriminatedUnion("action", [startSchema, completeSchema]);
 
 async function clientAccount() {
   const { data: session } = await auth.getSession();
@@ -46,14 +27,13 @@ async function clientAccount() {
 
 async function validProgram(programId: string | undefined, userId: string) {
   if (!programId) return null;
-  const program = await prisma.clientProgram.findFirst({
+  return prisma.clientProgram.findFirst({
     where: { id: programId, userId, status: { in: ["ACTIVE", "PAUSED"] } },
     select: { id: true }
   });
-  return program;
 }
 
-function unavailable(error: unknown) {
+function storageUnavailable(error: unknown) {
   if (error instanceof PrivateStorageNotConfiguredError) {
     return NextResponse.json({ error: "فضای خصوصی هنوز به سایت وصل نشده است. فعلاً عکس ارسال نکن." }, { status: 503 });
   }
@@ -66,19 +46,27 @@ export async function GET() {
   if (!account) return NextResponse.json({ error: "برای مشاهده عکس‌ها وارد حساب تأییدشده شو." }, { status: 401 });
 
   try {
-    const photos = await prisma.progressPhoto.findMany({
-      where: { userId: account.id, deletedAt: null },
-      orderBy: { uploadedAt: "desc" },
-      take: 40,
-      select: {
-        id: true,
-        objectKey: true,
-        contentType: true,
-        byteSize: true,
-        uploadedAt: true,
-        programId: true
-      }
-    });
+    const [photos, programs] = await Promise.all([
+      prisma.progressPhoto.findMany({
+        where: { userId: account.id, deletedAt: null },
+        orderBy: { uploadedAt: "desc" },
+        take: 40,
+        select: {
+          id: true,
+          objectKey: true,
+          contentType: true,
+          byteSize: true,
+          uploadedAt: true,
+          programId: true
+        }
+      }),
+      prisma.clientProgram.findMany({
+        where: { userId: account.id, status: { in: ["ACTIVE", "PAUSED"] } },
+        orderBy: { updatedAt: "desc" },
+        select: { id: true, kind: true, durationMonths: true }
+      })
+    ]);
+
     const results = await Promise.all(photos.map(async photo => ({
       id: photo.id,
       contentType: photo.contentType,
@@ -87,11 +75,13 @@ export async function GET() {
       programId: photo.programId,
       url: await createPrivateDownloadUrl(photo.objectKey)
     })));
-    return NextResponse.json({ photos: results }, {
-      headers: { "Cache-Control": "private, no-store" }
-    });
+
+    return NextResponse.json({
+      photos: results,
+      programs
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    return unavailable(error);
+    return storageUnavailable(error);
   }
 }
 
@@ -103,63 +93,52 @@ export async function POST(request: Request) {
   const account = await clientAccount();
   if (!account) return NextResponse.json({ error: "ابتدا وارد حساب تأییدشده شو." }, { status: 401 });
 
-  const parsed = requestSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message || "اطلاعات فایل معتبر نیست." }, { status: 400 });
-  }
-
+  let objectKey = "";
   try {
-    const data = parsed.data;
-    const program = await validProgram(data.programId, account.id);
-    if (data.programId && !program) {
-      return NextResponse.json({ error: "برنامه انتخاب‌شده برای این حساب فعال نیست." }, { status: 404 });
+    const form = await request.formData();
+    const file = form.get("file");
+    const consent = form.get("consent") === "true";
+    const programValue = form.get("programId");
+    const programId = typeof programValue === "string" && programValue.trim() ? programValue.trim() : undefined;
+
+    if (!consent) return NextResponse.json({ error: "برای ذخیره عکس باید رضایت حریم خصوصی را تأیید کنی." }, { status: 400 });
+    if (programId && !z.string().min(8).max(100).safeParse(programId).success) {
+      return NextResponse.json({ error: "شناسه برنامه معتبر نیست." }, { status: 400 });
+    }
+    if (!(file instanceof File)) return NextResponse.json({ error: "یک فایل تصویری انتخاب کن." }, { status: 400 });
+    if (!Object.hasOwn(progressPhotoExtensions, file.type)) {
+      return NextResponse.json({ error: "فقط تصاویر JPEG، PNG و WebP قابل قبول هستند." }, { status: 400 });
+    }
+    if (file.size < 1 || file.size > MAX_PROGRESS_PHOTO_BYTES) {
+      return NextResponse.json({ error: "حجم فایل باید حداکثر ۱۰ مگابایت باشد." }, { status: 400 });
     }
 
-    if (data.action === "start") {
-      const extension = progressPhotoExtensions[data.contentType];
-      const objectKey = privateObjectKey(account.id, extension);
-      const uploadUrl = await createPrivateUploadUrl(objectKey, data.contentType);
-      return NextResponse.json({
-        uploadUrl,
-        objectKey,
-        headers: { "Content-Type": data.contentType },
-        expiresInSeconds: 300
-      }, { headers: { "Cache-Control": "private, no-store" } });
+    const program = await validProgram(programId, account.id);
+    if (programId && !program) {
+      return NextResponse.json({ error: "برنامه انتخاب‌شده متعلق به این حساب یا فعال نیست." }, { status: 404 });
     }
 
-    if (!isOwnedProgressKey(data.objectKey, account.id)) {
-      return NextResponse.json({ error: "شناسه فایل معتبر نیست." }, { status: 400 });
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!isValidProgressImage(file.type, bytes)) {
+      return NextResponse.json({ error: "محتوای فایل با نوع تصویر اعلام‌شده مطابقت ندارد." }, { status: 400 });
     }
 
-    const file = await inspectPrivateObject(data.objectKey);
-    if (
-      !file.contentType ||
-      !Object.hasOwn(progressPhotoExtensions, file.contentType) ||
-      !file.byteSize ||
-      file.byteSize < 1 ||
-      file.byteSize > MAX_PROGRESS_PHOTO_BYTES
-    ) {
-      await deletePrivateObject(data.objectKey).catch(() => undefined);
-      return NextResponse.json({ error: "نوع یا اندازه فایل قابل قبول نیست." }, { status: 400 });
-    }
-
-    const existing = await prisma.progressPhoto.findUnique({
-      where: { objectKey: data.objectKey },
-      select: { id: true }
-    });
-    if (existing) return NextResponse.json({ error: "این عکس قبلاً ثبت شده است." }, { status: 409 });
+    const extension = progressPhotoExtensions[file.type];
+    objectKey = privateObjectKey(account.id, extension);
+    await putPrivateObject(objectKey, bytes, file.type);
 
     const photo = await prisma.progressPhoto.create({
       data: {
         userId: account.id,
         programId: program?.id ?? null,
-        objectKey: data.objectKey,
-        contentType: file.contentType,
-        byteSize: file.byteSize,
+        objectKey,
+        contentType: file.type,
+        byteSize: bytes.byteLength,
         consentAt: new Date()
       },
       select: { id: true, contentType: true, byteSize: true, uploadedAt: true, programId: true }
     });
+
     return NextResponse.json({
       ok: true,
       photo: {
@@ -171,11 +150,16 @@ export async function POST(request: Request) {
       }
     }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    return unavailable(error);
+    if (objectKey) await deletePrivateObject(objectKey).catch(() => undefined);
+    return storageUnavailable(error);
   }
 }
 
 export async function DELETE(request: Request) {
+  const limit = await checkIpRateLimit(request, "PAYMENT_REPORT_LIMITER", "progress-photo-delete");
+  if (limit === "limited") return NextResponse.json({ error: "درخواست‌های حذف بیش از حد مجاز است." }, { status: 429 });
+  if (limit === "unavailable") return NextResponse.json({ error: "سرویس حذف موقتاً در دسترس نیست." }, { status: 503 });
+
   const account = await clientAccount();
   if (!account) return NextResponse.json({ error: "ابتدا وارد حساب تأییدشده شو." }, { status: 401 });
 
@@ -188,7 +172,9 @@ export async function DELETE(request: Request) {
       where: { id: parsed.data.id, userId: account.id, deletedAt: null },
       select: { id: true, objectKey: true }
     });
-    if (!photo) return NextResponse.json({ error: "عکس پیدا نشد." }, { status: 404 });
+    if (!photo || !isOwnedProgressKey(photo.objectKey, account.id)) {
+      return NextResponse.json({ error: "عکس پیدا نشد." }, { status: 404 });
+    }
 
     await deletePrivateObject(photo.objectKey);
     await prisma.progressPhoto.update({
@@ -197,6 +183,6 @@ export async function DELETE(request: Request) {
     });
     return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    return unavailable(error);
+    return storageUnavailable(error);
   }
 }
