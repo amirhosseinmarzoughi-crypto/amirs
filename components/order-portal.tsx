@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 
 type Locale = "fa" | "en";
 type OrderData = {
@@ -73,8 +74,8 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || (en ? "Could not create the order." : "ثبت سفارش ممکن نشد."));
       setCreatedCode(data.orderNumber); setLookupCode(data.orderNumber); setLookupPhone(phone);
-      setNotice(en ? "Your request has been registered. We will set the amount and payment details after reviewing it." : "درخواستت ثبت شد. پس از بررسی، مبلغ و اطلاعات واریز در همین صفحه نمایش داده می‌شود.");
       await lookup(data.orderNumber, phone);
+      setNotice(en ? "Your request has been registered. We will set the amount and payment details after reviewing it." : "درخواستت ثبت شد. پس از بررسی، مبلغ و اطلاعات واریز در همین صفحه نمایش داده می‌شود.");
     } catch (e) {
       setError(e instanceof Error ? e.message : (en ? "Could not create the order." : "ثبت سفارش ناموفق بود."));
     } finally { setCreating(false); }
