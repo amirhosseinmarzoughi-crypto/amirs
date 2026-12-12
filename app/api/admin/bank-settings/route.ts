@@ -17,12 +17,15 @@ export async function GET() {
   return NextResponse.json({ settings });
 }
 
+const optionalText = (maxLength: number) =>
+  z.string().trim().max(maxLength).nullish().or(z.literal(""));
+
 const schema = z.object({
-  bankName: z.string().trim().max(80).optional().or(z.literal("")),
-  cardNumber: z.string().trim().optional().or(z.literal("")),
-  cardHolder: z.string().trim().max(100).optional().or(z.literal("")),
-  instructionsFa: z.string().trim().max(500).optional().or(z.literal("")),
-  instructionsEn: z.string().trim().max(500).optional().or(z.literal(""))
+  bankName: optionalText(80),
+  cardNumber: z.string().trim().nullish().or(z.literal("")),
+  cardHolder: optionalText(100),
+  instructionsFa: optionalText(500),
+  instructionsEn: optionalText(500)
 });
 
 export async function PUT(request: Request) {
