@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/prisma";
 
@@ -38,7 +39,7 @@ export async function PATCH(request: Request) {
   const order = await prisma.manualOrder.findUnique({ where: { id: data.id } });
   if (!order) return NextResponse.json({ error: "سفارش پیدا نشد." }, { status: 404 });
 
-  let update: Record<string, unknown> = {};
+  let update: Prisma.ManualOrderUpdateInput = {};
   if (data.action === "SET_AMOUNT") {
     if (!["REQUESTED", "AWAITING_PAYMENT"].includes(order.status)) {
       return NextResponse.json({ error: "برای این سفارش در وضعیت فعلی نمی‌توان مبلغ تعیین کرد." }, { status: 409 });
