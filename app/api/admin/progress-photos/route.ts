@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/prisma";
-import { createPrivateDownloadUrl, PrivateStorageNotConfiguredError } from "@/lib/private-storage";
+import { createPrivateDownloadUrl, isPrivateStorageConfigured, PrivateStorageNotConfiguredError } from "@/lib/private-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,9 @@ async function adminSession() {
 export async function GET() {
   if (!(await adminSession())) {
     return NextResponse.json({ error: "دسترسی مدیریت لازم است." }, { status: 403 });
+  }
+  if (!isPrivateStorageConfigured()) {
+    return NextResponse.json({ error: "کلیدهای فضای خصوصی هنوز روی Worker تنظیم نشده‌اند." }, { status: 503 });
   }
 
   try {
