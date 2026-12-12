@@ -7,6 +7,10 @@ export const dynamic = "force-dynamic";
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(8).max(30),
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  guardianPhone: z.string().trim().min(8).max(30).optional().or(z.literal("")),
+  guardianConsent: z.boolean().optional(),
+  privacyConsent: z.literal(true),
   programName: z.string().trim().min(2).max(120),
   programKind: z.enum(["NUTRITION", "TRAINING", "COACHING", "COMBINED"]),
   durationMonths: z.number().int().min(1).max(12).optional().nullable(),
@@ -18,19 +22,40 @@ function normalizePhone(value: string) {
   return value.replace(/[^+\d]/g, "");
 }
 
+function ageAt(birth: Date) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(new Date()).split("-").map(Number);
+  let age = today[0] - birth.getUTCFullYear();
+  const month = birth.getUTCMonth() + 1, day = birth.getUTCDate();
+  if (today[1] < month || (today[1] === month && today[2] < day)) age--;
+  return age;
+}
+
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "اطلاعات سفارش کامل یا معتبر نیست." }, { status: 400 });
+    return NextResponse.json({ error: "اطلاعات سفارش کامل یا معتبر نیست. رضایت حریم خصوصی را هم تأیید کن." }, { status: 400 });
   }
 
   const data = parsed.data;
   const phone = normalizePhone(data.phone);
   if (phone.length < 8) return NextResponse.json({ error: "شماره تماس معتبر نیست." }, { status: 400 });
 
+  const birthDate = new Date(data.birthDate + "T00:00:00.000Z");
+  if (Number.isNaN(birthDate.getTime()) || birthDate.toISOString().slice(0, 10) !== data.birthDate) {
+    return NextResponse.json({ error: "تاریخ تولد معتبر نیست." }, { status: 400 });
+  }
+  const age = ageAt(birthDate);
+  if (age < 16) return NextResponse.json({ error: "حداقل سن دریافت برنامه ۱۶ سال است." }, { status: 403 });
+  const minor = age < 18;
+  const guardianPhone = data.guardianPhone ? normalizePhone(data.guardianPhone) : "";
+  if (minor && (guardianPhone.length < 8 || data.guardianConsent !== true)) {
+    return NextResponse.json({ error: "برای افراد ۱۶ و ۱۷ ساله، شماره تماس و رضایت والد یا سرپرست الزامی است." }, { status: 403 });
+  }
+
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" })
     .format(new Date()).replace(/-/g, "");
-  const orderNumber = `TN-${day}-${crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()}`;
+  const orderNumber = "TN-" + day + "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
 
   try {
     await prisma.manualOrder.create({
@@ -38,6 +63,10 @@ export async function POST(request: Request) {
         orderNumber,
         name: data.name,
         phone,
+        birthDate,
+        guardianPhone: minor ? guardianPhone : null,
+        guardianConsentAt: minor ? new Date() : null,
+        privacyConsentAt: new Date(),
         email: data.email || null,
         programName: data.programName,
         programKind: data.programKind,
