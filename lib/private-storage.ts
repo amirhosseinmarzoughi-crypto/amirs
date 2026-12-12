@@ -49,6 +49,15 @@ export function isPrivateStorageConfigured() {
   );
 }
 
+export function isPrivateStorageConfigured() {
+  return Boolean(
+    process.env.NEON_STORAGE_ENDPOINT &&
+    process.env.NEON_STORAGE_REGION &&
+    process.env.NEON_STORAGE_ACCESS_KEY_ID &&
+    process.env.NEON_STORAGE_SECRET_ACCESS_KEY
+  );
+}
+
 export async function putPrivateObject(objectKey: string, body: Uint8Array, contentType: string) {
   const client = storageClient();
   await client.send(new PutObjectCommand({
