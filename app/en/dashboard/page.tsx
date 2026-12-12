@@ -19,6 +19,7 @@ function planText(value:unknown) {
   if(!value)return "";
   if(typeof value==="string")return value;
   if(typeof value==="object"&&!Array.isArray(value)&&value!==null&&"content" in value&&typeof value.content==="string")return value.content;
+  if(typeof value==="object"&&!Array.isArray(value)&&value!==null&&"fileObjectKey" in value)return "";
   return JSON.stringify(value,null,2);
 }
 function Plan({title,value,programId,kind}:{title:string;value:unknown;programId:string;kind:"nutrition"|"training"}) {
