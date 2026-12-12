@@ -15,6 +15,19 @@ type Consultation = {
   contactChannel: string; contactHandle: string | null; language: string;
   status: string; createdAt: string;
 };
+type Article = {
+  id: string; slug: string; titleFa: string; titleEn: string | null;
+  summaryFa: string; summaryEn: string | null; bodyFa: string; bodyEn: string | null;
+  category: string; references: string[] | null; status: string; createdAt: string;
+};
+type ArticleForm = {
+  slug: string; titleFa: string; titleEn: string; summaryFa: string; summaryEn: string;
+  bodyFa: string; bodyEn: string; category: string; references: string;
+};
+const emptyArticleForm: ArticleForm = {
+  slug: "", titleFa: "", titleEn: "", summaryFa: "", summaryEn: "",
+  bodyFa: "", bodyEn: "", category: "NUTRITION", references: ""
+};
 const statusFa: Record<string,string> = {
   REQUESTED:"درخواست جدید", AWAITING_PAYMENT:"در انتظار واریز", PAYMENT_REPORTED:"اعلام واریز؛ منتظر تأیید",
   PAID:"پرداخت تأییدشده", COMPLETED:"تکمیل‌شده", CANCELLED:"لغوشده"
@@ -22,11 +35,22 @@ const statusFa: Record<string,string> = {
 const consultationStatusFa: Record<string,string> = {
   NEW:"درخواست جدید", IN_REVIEW:"در حال بررسی", CONTACTED:"تماس‌گرفته‌شده", CLOSED:"بسته‌شده"
 };
+const articleStatusFa: Record<string,string> = {
+  DRAFT:"پیش‌نویس", IN_REVIEW:"در انتظار بررسی", APPROVED:"تأییدشده", PUBLISHED:"منتشرشده", ARCHIVED:"بایگانی‌شده"
+};
+const categoryFa: Record<string,string> = {
+  NUTRITION:"تغذیه", TRAINING:"تمرین", ANATOMY:"آناتومی",
+  INJURY_PREVENTION:"پیشگیری از آسیب", PHYSIOLOGY:"فیزیولوژی",
+  SPORTS_NEWS:"اخبار ورزش", RESEARCH:"پژوهش"
+};
 
 export default function AdminDashboard() {
   const [settings,setSettings]=useState<Settings>({bankName:"",cardNumber:"",cardHolder:"",instructionsFa:"",instructionsEn:""});
   const [orders,setOrders]=useState<Order[]>([]);
   const [consultations,setConsultations]=useState<Consultation[]>([]);
+  const [articles,setArticles]=useState<Article[]>([]);
+  const [articleForm,setArticleForm]=useState<ArticleForm>(emptyArticleForm);
+  const [editingArticleId,setEditingArticleId]=useState("");
   const [amounts,setAmounts]=useState<Record<string,string>>({});
   const [notes,setNotes]=useState<Record<string,string>>({});
   const [busy,setBusy]=useState(false);
@@ -35,16 +59,18 @@ export default function AdminDashboard() {
 
   async function load() {
     setError("");
-    const [s,o,c]=await Promise.all([
+    const [s,o,c,a]=await Promise.all([
       fetch("/api/admin/bank-settings",{cache:"no-store"}),
       fetch("/api/admin/orders",{cache:"no-store"}),
-      fetch("/api/admin/consultations",{cache:"no-store"})
+      fetch("/api/admin/consultations",{cache:"no-store"}),
+      fetch("/api/admin/articles",{cache:"no-store"})
     ]);
-    const sd=await s.json(), od=await o.json(), cd=await c.json();
-    if(!s.ok||!o.ok||!c.ok) throw new Error(sd.error||od.error||cd.error||"دسترسی مدیریت تأیید نشد.");
+    const sd=await s.json(), od=await o.json(), cd=await c.json(), ad=await a.json();
+    if(!s.ok||!o.ok||!c.ok||!a.ok) throw new Error(sd.error||od.error||cd.error||ad.error||"دسترسی مدیریت تأیید نشد.");
     setSettings(sd.settings||{bankName:"",cardNumber:"",cardHolder:"",instructionsFa:"",instructionsEn:""});
     setOrders(od.orders||[]);
     setConsultations(cd.requests||[]);
+    setArticles(ad.articles||[]);
     setAmounts(Object.fromEntries((od.orders||[]).map((x:Order)=>[x.id,x.amountToman||""])));
   }
   useEffect(()=>{load().catch(e=>setError(e.message||"بارگذاری ناموفق بود."));},[]);
@@ -78,6 +104,40 @@ export default function AdminDashboard() {
       setMessage("وضعیت درخواست مشاوره به‌روزرسانی شد.");
       await load();
     } catch(e) {setError(e instanceof Error?e.message:"خطا در تغییر وضعیت درخواست.");}
+    finally{setBusy(false);}
+  }
+
+  async function saveArticle(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault();setBusy(true);setError("");setMessage("");
+    try {
+      const payload={...articleForm,references:articleForm.references.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean)};
+      const r=await fetch("/api/admin/articles",{method:editingArticleId?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(editingArticleId?{...payload,id:editingArticleId}:payload)});
+      const d=await r.json();if(!r.ok)throw new Error(d.error||"ذخیره مقاله ناموفق بود.");
+      setArticleForm(emptyArticleForm);setEditingArticleId("");
+      setMessage(editingArticleId?"مقاله به پیش‌نویس برگشت و ذخیره شد.":"پیش‌نویس مقاله ایجاد شد.");
+      await load();
+    } catch(e) {setError(e instanceof Error?e.message:"خطا در ذخیره مقاله.");}
+    finally{setBusy(false);}
+  }
+
+  function editArticle(item:Article) {
+    setEditingArticleId(item.id);
+    setArticleForm({
+      slug:item.slug,titleFa:item.titleFa,titleEn:item.titleEn||"",
+      summaryFa:item.summaryFa,summaryEn:item.summaryEn||"",
+      bodyFa:item.bodyFa,bodyEn:item.bodyEn||"",
+      category:item.category,references:Array.isArray(item.references)?item.references.join("\\n"):""
+    });
+  }
+
+  async function changeArticleStatus(item:Article,status:"PUBLISHED"|"ARCHIVED") {
+    setBusy(true);setError("");setMessage("");
+    try {
+      const r=await fetch("/api/admin/articles",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,status})});
+      const d=await r.json();if(!r.ok)throw new Error(d.error||"تغییر وضعیت مقاله انجام نشد.");
+      setMessage(status==="PUBLISHED"?"مقاله منتشر شد.":"مقاله بایگانی شد.");
+      await load();
+    } catch(e) {setError(e instanceof Error?e.message:"خطا در تغییر وضعیت مقاله.");}
     finally{setBusy(false);}
   }
 
@@ -137,6 +197,43 @@ export default function AdminDashboard() {
             {item.status!=="CONTACTED"&&<button className="btn" type="button" disabled={busy} onClick={()=>updateConsultation(item,"CONTACTED")}>تماس گرفتم</button>}
             <button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>updateConsultation(item,"CLOSED")}>بستن درخواست</button>
           </div>}
+        </article>)}
+      </div>}
+    </section>
+    <section className="admin-section">
+      <div className="admin-section-head"><h2>مدیریت مجله علمی</h2><span className="notice">{articles.length} مقاله</span></div>
+      <div className="panel">
+        <h3>{editingArticleId?"ویرایش مقاله":"ثبت مقاله جدید"}</h3>
+        <p className="notice">هر مقاله ابتدا به‌صورت پیش‌نویس ذخیره می‌شود. برای انتشار، دست‌کم یک منبع HTTPS ثبت کن و پس از بررسی محتوا، دکمه انتشار را بزن.</p>
+        <form className="form-grid" onSubmit={saveArticle}>
+          <div className="field"><label>نشانی انگلیسی مقاله (slug)</label><input dir="ltr" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={articleForm.slug} onChange={e=>setArticleForm({...articleForm,slug:e.target.value})} placeholder="protein-and-muscle-growth"/></div>
+          <div className="field"><label>دسته‌بندی</label><select value={articleForm.category} onChange={e=>setArticleForm({...articleForm,category:e.target.value})}>
+            {Object.entries(categoryFa).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select></div>
+          <div className="field"><label>عنوان فارسی</label><input required minLength={5} maxLength={180} value={articleForm.titleFa} onChange={e=>setArticleForm({...articleForm,titleFa:e.target.value})}/></div>
+          <div className="field"><label>عنوان انگلیسی (اختیاری)</label><input dir="ltr" maxLength={180} value={articleForm.titleEn} onChange={e=>setArticleForm({...articleForm,titleEn:e.target.value})}/></div>
+          <div className="field"><label>خلاصه فارسی</label><textarea required minLength={30} maxLength={600} rows={3} value={articleForm.summaryFa} onChange={e=>setArticleForm({...articleForm,summaryFa:e.target.value})}/></div>
+          <div className="field"><label>خلاصه انگلیسی (اختیاری)</label><textarea dir="ltr" maxLength={600} rows={3} value={articleForm.summaryEn} onChange={e=>setArticleForm({...articleForm,summaryEn:e.target.value})}/></div>
+          <div className="field" style={{gridColumn:"1 / -1"}}><label>متن کامل فارسی (حداقل ۱۰۰ نویسه)</label><textarea required minLength={100} maxLength={30000} rows={8} value={articleForm.bodyFa} onChange={e=>setArticleForm({...articleForm,bodyFa:e.target.value})}/></div>
+          <div className="field" style={{gridColumn:"1 / -1"}}><label>متن کامل انگلیسی (اختیاری)</label><textarea dir="ltr" maxLength={30000} rows={8} value={articleForm.bodyEn} onChange={e=>setArticleForm({...articleForm,bodyEn:e.target.value})}/></div>
+          <div className="field" style={{gridColumn:"1 / -1"}}><label>منابع علمی — هر لینک در یک خط</label><textarea required rows={4} dir="ltr" value={articleForm.references} onChange={e=>setArticleForm({...articleForm,references:e.target.value})} placeholder="https://pubmed.ncbi.nlm.nih.gov/..."/></div>
+          <div className="admin-order-actions" style={{gridColumn:"1 / -1"}}>
+            <button className="btn" type="submit" disabled={busy}>{busy?"در حال ذخیره…":editingArticleId?"ذخیره و بازگشت به پیش‌نویس":"ذخیره پیش‌نویس"}</button>
+            {editingArticleId&&<button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>{setArticleForm(emptyArticleForm);setEditingArticleId("");}}>انصراف از ویرایش</button>}
+          </div>
+        </form>
+      </div>
+      {articles.length===0 ? <div className="panel"><p>هنوز مقاله‌ای ثبت نشده است.</p></div> : <div className="admin-order-list">
+        {articles.map(item=><article className="panel admin-order" key={item.id}>
+          <div className="order-result-head"><div><span className="eyebrow">{articleStatusFa[item.status]||item.status} · {categoryFa[item.category]||item.category}</span><h3>{item.titleFa}</h3></div><span dir="ltr">{item.slug}</span></div>
+          <p>{item.summaryFa}</p>
+          <p className="notice">{Array.isArray(item.references)?item.references.length:0} منبع · {new Date(item.createdAt).toLocaleDateString("fa-IR")}</p>
+          <div className="admin-order-actions">
+            <button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>editArticle(item)}>ویرایش</button>
+            {item.status==="PUBLISHED"
+              ? <button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>changeArticleStatus(item,"ARCHIVED")}>بایگانی</button>
+              : <button className="btn" type="button" disabled={busy} onClick={()=>changeArticleStatus(item,"PUBLISHED")}>انتشار</button>}
+          </div>
         </article>)}
       </div>}
     </section>
