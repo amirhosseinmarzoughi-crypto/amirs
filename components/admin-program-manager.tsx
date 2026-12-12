@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 
 type Client = { id: string; email: string | null; fullName: string | null; phone: string | null; createdAt: string };
 type Program = { id: string; userId: string; email: string | null; fullName: string | null; kind: string; status: string; durationMonths: number; startsAt: string | null; endsAt: string | null; createdAt: string };
+type CheckIn = { id: string; checkInDate: string; email: string | null; fullName: string | null; kind: string; durationMonths: number; weightKg: number | null; waistCm: number | null; adherence: number | null; trainingNotes: string | null; nutritionNotes: string | null };
 const emptyForm = { userId: "", kind: "NUTRITION", durationMonths: "1", status: "DRAFT", startsAt: "", endsAt: "", nutritionText: "", trainingText: "", coachNotes: "" };
 const kindLabel: Record<string,string> = { NUTRITION:"غذایی", TRAINING:"تمرینی", COACHING:"مربیگری", COMBINED:"ترکیبی" };
 const statusLabel: Record<string,string> = { DRAFT:"پیش‌نویس", ACTIVE:"فعال", PAUSED:"متوقف", COMPLETED:"تکمیل‌شده", CANCELLED:"لغوشده" };
@@ -12,6 +13,7 @@ const statusLabel: Record<string,string> = { DRAFT:"پیش‌نویس", ACTIVE:"
 export default function AdminProgramManager() {
   const [clients,setClients]=useState<Client[]>([]);
   const [programs,setPrograms]=useState<Program[]>([]);
+  const [checkIns,setCheckIns]=useState<CheckIn[]>([]);
   const [form,setForm]=useState(emptyForm);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -23,6 +25,7 @@ export default function AdminProgramManager() {
     if(!r.ok) throw new Error(d.error||"بارگذاری برنامه‌ها ناموفق بود.");
     setClients(d.clients||[]);
     setPrograms(d.programs||[]);
+    setCheckIns(d.checkIns||[]);
     if(!form.userId && d.clients?.[0]) setForm(current=>({...current,userId:d.clients[0].id}));
   }
   useEffect(()=>{load().catch(e=>setError(e.message||"خطا در بارگذاری."));},[]);
@@ -90,6 +93,17 @@ export default function AdminProgramManager() {
         </div>
       </article>)}
     </div>
+    <section className="client-dashboard-section">
+      <div className="admin-section-head"><h2>گزارش‌های هفتگی مشتریان</h2><span className="notice">{checkIns.length} گزارش اخیر</span></div>
+      {checkIns.length===0
+        ? <div className="panel"><p>هنوز گزارشی از طرف مشتریان ثبت نشده است.</p></div>
+        : <div className="admin-order-list">{checkIns.map(item=><article className="panel admin-order" key={item.id}>
+          <div className="order-result-head"><div><span className="eyebrow">{kindLabel[item.kind]||item.kind} · {item.durationMonths} ماه</span><h3>{item.fullName||item.email||"مشتری"}</h3></div><strong>{new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeZone:"Asia/Tehran"}).format(new Date(item.checkInDate))}</strong></div>
+          <p>{item.weightKg!=null?"وزن: "+item.weightKg+" کیلوگرم":""}{item.waistCm!=null?" · دور کمر: "+item.waistCm+" سانتی‌متر":""}{item.adherence!=null?" · پایبندی: "+item.adherence+"٪":""}</p>
+          {item.trainingNotes&&<p>تمرین: {item.trainingNotes}</p>}
+          {item.nutritionNotes&&<p>تغذیه: {item.nutritionNotes}</p>}
+        </article>)}</div>}
+    </section>
     {error&&<p className="order-error" role="alert">{error}</p>}
     {message&&<p className="order-notice" role="status">{message}</p>}
   </section>;

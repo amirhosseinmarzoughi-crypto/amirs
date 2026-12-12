@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/prisma";
 import SignOutButton from "@/components/auth/SignOutButton";
 import ClaimOrderForm from "@/components/claim-order-form";
+import ClientCheckIn from "@/components/client-check-in";
 import { getVerifiedClientAccount } from "@/lib/auth/client-account";
 
 export const dynamic = "force-dynamic";
@@ -112,6 +113,8 @@ export default async function ClientDashboardPage() {
           {!program.nutritionPlan && !program.trainingPlan && <p>جزئیات برنامه هنوز ثبت نشده است.</p>}
         </article>)}</div>}
     </section>
+
+    <ClientCheckIn locale="fa" />
 
     <section className="client-dashboard-section">
       <div className="admin-section-head"><h2>سفارش‌های من</h2><Link className="text-link" href="/order">ثبت درخواست جدید</Link></div>

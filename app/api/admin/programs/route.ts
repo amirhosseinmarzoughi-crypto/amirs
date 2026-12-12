@@ -45,7 +45,7 @@ const statusSchema = z.object({
 export async function GET() {
   if (!(await adminSession())) return NextResponse.json({ error: "دسترسی غیرمجاز است." }, { status: 403 });
   try {
-    const [clients, programs] = await Promise.all([
+    const [clients, programs, checkIns] = await Promise.all([
       prisma.user.findMany({
         where: { authUserId: { not: null }, role: "CLIENT" },
         orderBy: { createdAt: "desc" },
@@ -56,6 +56,14 @@ export async function GET() {
         orderBy: { updatedAt: "desc" },
         take: 100,
         include: { user: { select: { id: true, email: true, fullName: true } } }
+      }),
+      prisma.checkIn.findMany({
+        orderBy: { checkInDate: "desc" },
+        take: 50,
+        include: {
+          user: { select: { email: true, fullName: true } },
+          program: { select: { kind: true, durationMonths: true } }
+        }
       })
     ]);
     return NextResponse.json({ clients, programs: programs.map(p => ({
@@ -63,6 +71,13 @@ export async function GET() {
       kind: p.kind, status: p.status, durationMonths: p.durationMonths,
       startsAt: p.startsAt?.toISOString() ?? null, endsAt: p.endsAt?.toISOString() ?? null,
       createdAt: p.createdAt.toISOString()
+    })), checkIns: checkIns.map(item => ({
+      id: item.id, checkInDate: item.checkInDate.toISOString(),
+      email: item.user.email, fullName: item.user.fullName,
+      kind: item.program.kind, durationMonths: item.program.durationMonths,
+      weightKg: item.weightKg ? Number(item.weightKg.toString()) : null,
+      waistCm: item.waistCm ? Number(item.waistCm.toString()) : null,
+      adherence: item.adherence, trainingNotes: item.trainingNotes, nutritionNotes: item.nutritionNotes
     })) });
   } catch (error) {
     console.error("TANORA admin program fetch failed", error);
