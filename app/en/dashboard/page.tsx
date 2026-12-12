@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/prisma";
 import SignOutButton from "@/components/auth/SignOutButton";
+import ClaimOrderForm from "@/components/claim-order-form";
 import { getVerifiedClientAccount } from "@/lib/auth/client-account";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +58,13 @@ export default async function EnglishClientDashboard() {
         <p>{o.durationMonths?o.durationMonths+" months":"Duration pending"} · {o.amountToman?Number(o.amountToman).toLocaleString("en-US")+" toman":"Price pending"}</p>
         <Link className="text-link" href="/en/order">Track order / payment</Link>
       </article>)}</div>}
+    </section>
+    <section className="client-dashboard-section">
+      <div className="panel">
+        <h2>Link an existing order</h2>
+        <p>To connect an order placed before signing in, enter its order code and the same phone number used at checkout.</p>
+        <ClaimOrderForm locale="en" />
+      </div>
     </section>
     <div className="band"><h2>Privacy</h2><p>Program information is shown only after signing in to its verified account. Private PDF delivery and photo uploads will remain disabled until private storage and access controls are fully implemented.</p></div>
     <div className="actions"><Link className="text-link" href="/en">Back to home</Link></div>

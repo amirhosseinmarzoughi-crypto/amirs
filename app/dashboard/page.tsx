@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/prisma";
 import SignOutButton from "@/components/auth/SignOutButton";
+import ClaimOrderForm from "@/components/claim-order-form";
 import { getVerifiedClientAccount } from "@/lib/auth/client-account";
 
 export const dynamic = "force-dynamic";
@@ -122,6 +123,14 @@ export default async function ClientDashboardPage() {
           <p className="notice">ثبت: {dateFa(order.createdAt)}{order.approvedAt ? " · تأیید پرداخت: " + dateFa(order.approvedAt) : ""}{order.deliveredAt ? " · تکمیل: " + dateFa(order.deliveredAt) : ""}</p>
           <Link className="text-link" href="/order">پیگیری و پرداخت سفارش</Link>
         </article>)}</div>}
+    </section>
+
+    <section className="client-dashboard-section">
+      <div className="panel">
+        <h2>اتصال سفارش قبلی به حساب</h2>
+        <p>اگر سفارشی را پیش از ورود به حساب ثبت کرده‌ای، با کد سفارش و همان شماره تماس ثبت‌شده آن را به این حساب متصل کن.</p>
+        <ClaimOrderForm locale="fa" />
+      </div>
     </section>
 
     <div className="band"><h2>حریم خصوصی برنامه‌ها</h2><p>اطلاعات برنامه فقط پس از ورود به همان حساب تأییدشده نمایش داده می‌شود. فایل‌های PDF و عکس تا زمان فعال‌شدن فضای خصوصی و دسترسی کنترل‌شده، در سایت بارگذاری نمی‌شوند.</p></div>
