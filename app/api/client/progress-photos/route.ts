@@ -8,6 +8,7 @@ import {
   createPrivateDownloadUrl,
   deletePrivateObject,
   isOwnedProgressKey,
+  isPrivateStorageConfigured,
   isValidProgressImage,
   MAX_PROGRESS_PHOTO_BYTES,
   privateObjectKey,
@@ -44,6 +45,7 @@ function storageUnavailable(error: unknown) {
 export async function GET() {
   const account = await clientAccount();
   if (!account) return NextResponse.json({ error: "برای مشاهده عکس‌ها وارد حساب تأییدشده شو." }, { status: 401 });
+  if (!isPrivateStorageConfigured()) return NextResponse.json({ error: "کلیدهای فضای خصوصی هنوز روی Worker تنظیم نشده‌اند." }, { status: 503 });
 
   try {
     const [photos, programs] = await Promise.all([
@@ -92,6 +94,7 @@ export async function POST(request: Request) {
 
   const account = await clientAccount();
   if (!account) return NextResponse.json({ error: "ابتدا وارد حساب تأییدشده شو." }, { status: 401 });
+  if (!isPrivateStorageConfigured()) return NextResponse.json({ error: "کلیدهای فضای خصوصی هنوز روی Worker تنظیم نشده‌اند." }, { status: 503 });
 
   let objectKey = "";
   try {
@@ -162,6 +165,7 @@ export async function DELETE(request: Request) {
 
   const account = await clientAccount();
   if (!account) return NextResponse.json({ error: "ابتدا وارد حساب تأییدشده شو." }, { status: 401 });
+  if (!isPrivateStorageConfigured()) return NextResponse.json({ error: "کلیدهای فضای خصوصی هنوز روی Worker تنظیم نشده‌اند." }, { status: 503 });
 
   const parsed = z.object({ id: z.string().min(8).max(100) })
     .safeParse(await request.json().catch(() => null));
