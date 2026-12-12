@@ -25,4 +25,5 @@
 - Refund intention: full refund if no change after one program period. Exact objective criteria, user adherence, check-ins and exclusions need drafting and legal review before showing as a binding guarantee.
 - Payments: manual card-to-card transfer for launch. Owner enters bank/card details and sets each order amount in the admin panel. Customer enters payer name and bank tracking/reference number. Owner checks the bank account and manually approves before the order is marked paid. No online payment gateway or automatic bank verification is connected.
 - Current owner actions after development: register and verify account, obtain admin role, enter card details, approve order prices and conduct one live end-to-end payment test.
-- Production follow-up: client dashboard, secure PDF/program delivery, private image storage, editorial CMS, backups, monitoring and Iranian-network reachability testing.
+- Available now: Persian/English verified-client dashboard, account-linked orders for signed-in customers, and server-side on-screen delivery of active nutrition/training plans. Admins can create draft or active programs and manage their status.
+- Still pending before full commercial operation: private object storage, protected PDF/file delivery, private progress-photo storage, weekly check-in workflow, backups, monitoring and Iranian-network reachability testing.

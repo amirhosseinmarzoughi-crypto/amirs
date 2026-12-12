@@ -27,6 +27,10 @@
   - Approval changes the order to paid; the owner can mark it delivered.
   - No payment gateway or automatic bank verification is connected.
 - Admin dashboard supports bank-card settings, owner-set order amounts, approval/rejection of reported transfers and delivery status.
+- Verified client account portal is available at `/dashboard` (Persian) and `/en/dashboard` (English). Successful sign-in returns to the requested portal; admin-role accounts are redirected to `/admin`.
+- A verified Neon Auth identity is mapped to the app's `User` row through a unique `authUserId`. Phone is optional until provided in an authenticated order request. Manual orders submitted while signed in are linked through `accountUserId`; older anonymous orders remain unlinked and continue to use order-code/phone tracking.
+- Admins can create draft or active client programs, enter nutrition/training plan text, manage program status, and keep internal coach notes hidden from the customer. Active, paused and completed plans are rendered server-side only for the matching verified account.
+- Client portal access routes are included in deployment smoke tests. CI and Cloudflare deploy run [48952433690](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48952433690) and [48952433672](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48952433672) passed on 2026-12-12.
 - Prisma schema for users, profiles, consultations, products, orders, payment attempts, programs, check-ins, private progress-photo metadata, sources, news, articles, manual orders, bank settings and audit logs.
 - News and science-journal pages read published records from PostgreSQL.
 - Scheduled RSS ingestion validates HTTPS source hosts, publication dates and duplicate URLs before automatic publishing.
@@ -38,10 +42,10 @@
 
 ## Still required
 - Owner must register and verify their account once. The owner account then needs its Neon Auth `role` set to `admin`; public sign-up does not grant admin rights automatically.
-- The owner must enter the real bank card number and cardholder name in the admin panel. These values have not been supplied and are intentionally not invented.
-- End-to-end test of a real customer order and transfer report after the owner has admin access.
-- Client account dashboard, role-based client access, program creation and protected program/PDF delivery.
-- Private object storage and access authorization for progress photos. Do not collect body photos yet.
+- The owner has entered bank-card settings in the admin panel; actual card values are not reproduced in project notes.
+- End-to-end test of a real customer order and transfer report is still required.
+- Protected PDF/file delivery through a private object-storage bucket, signed or session-authorized downloads, and file lifecycle controls. Current plan delivery is secure on-screen rendering from the database; PDFs are not yet enabled.
+- Private object storage and access authorization for progress photos. Do not collect body photos or payment receipts yet.
 - Full editorial CMS and automated weekly science-article research/generation workflow. The article pages currently show published database records; no articles are seeded.
 - More verified nutrition and official research news sources.
 - Backup/restore procedure, operational monitoring and Iranian-network reachability tests.

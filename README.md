@@ -43,7 +43,10 @@ Never put database URLs, API keys, or cron tokens in GitHub commits, public Wran
   3. Customer looks up the order using the order number and phone number, views the card details and submits the payer name and bank tracking/reference number.
   4. The order remains unconfirmed until the owner checks the bank account and manually approves the transfer.
   5. Only after approval does the order become paid; the owner can then mark it delivered.
-- Admin dashboard for bank-card settings and manual order review. The owner's verified Neon Auth account still needs to be promoted to the `admin` role.
+- Admin dashboard for bank-card settings, manual order review, consultation management and bilingual scientific-article drafting/publishing.
+- Verified client portal at `/dashboard` and `/en/dashboard`, with account-owned orders and server-side delivery of active nutrition/training plans.
+- Admin program manager for creating drafts or active client plans and managing program status. Only verified Neon Auth accounts appear as client records after first portal access. Orders are linked to an account only when submitted while signed in; anonymous/older orders are not auto-claimed.
+- The owner's verified Neon Auth account has the `admin` role and bank-card settings have been configured.
 - PostgreSQL schema for clients, orders, programs, check-ins, progress-photo metadata, editorial sources, news, articles, manual orders, bank settings and audit logs.
 - Database-backed news and science-journal display pages with source attribution and individual article pages.
 - Scheduled RSS ingestion with source-host allowlists, publication-date checks and duplicate checks. Recent scheduled runs have succeeded on the free workers.dev host.
@@ -53,8 +56,8 @@ Never put database URLs, API keys, or cron tokens in GitHub commits, public Wran
 The Neon project is provisioned. The additional `ManualOrder` and `BankSettings` tables required by the card-transfer workflow have been created on the Neon primary branch. An idempotent Prisma migration is stored under `prisma/migrations` to document the schema change and support future setup.
 
 ## Latest verification
-- CI: [run 106](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48944462478) — passed.
-- Cloudflare deployment: [run 74](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48944462506) — passed; public pages, order pages, Neon health, AI API and authentication smoke tests passed.
+- CI: [run 48952433690](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48952433690) — passed.
+- Cloudflare deployment: [run 48952433672](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/48952433672) — passed; public pages, Neon connectivity, AI API, authentication, and protected admin/client portal redirects passed.
 
 ## Brand
 - Forest Green `#243A30`
@@ -73,8 +76,7 @@ See [TANORA-OWNER-BRIEF.md](./TANORA-OWNER-BRIEF.md) and [IMPLEMENTATION-STATUS.
 ## Still required before full commercial operation
 - Owner registration, email verification and admin-role promotion.
 - Owner entry of the real card number and cardholder name, followed by a live end-to-end order test.
-- Client accounts/dashboard, program creation and secure program delivery.
-- Private object storage and authorization for progress photos. Do not collect body photos yet.
+- Private object storage, protected PDF/file delivery, and access-controlled progress-photo storage. Current client portal delivers plan text securely from PostgreSQL; do not upload body photos or payment receipts until private storage is deployed and tested.
 - Protected PDF delivery and a complete content-management workflow.
 - Expanded, verified nutrition/research news sources and the weekly science-article production workflow.
 - Backups, operational monitoring and Iranian-network reachability tests.
