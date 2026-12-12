@@ -24,7 +24,7 @@ export default function ClientCheckIn({ locale = "fa" }: { locale?: "fa" | "en" 
   const [programId,setProgramId] = useState("");
   const [weightKg,setWeightKg] = useState("");
   const [waistCm,setWaistCm] = useState("");
-  const [adherence,setAdherence] = useState("80");
+  const [adherence,setAdherence] = useState("");
   const [trainingNotes,setTrainingNotes] = useState("");
   const [nutritionNotes,setNutritionNotes] = useState("");
   const [busy,setBusy] = useState(false);
@@ -68,7 +68,6 @@ export default function ClientCheckIn({ locale = "fa" }: { locale?: "fa" | "en" 
   }
 
   const formatDate=(value:string)=>new Intl.DateTimeFormat(en?"en-US":"fa-IR",{dateStyle:"medium",timeZone:"Asia/Tehran"}).format(new Date(value));
-  const selected=programs.find(p=>p.id===programId);
 
   return <section className="client-dashboard-section">
     <div className="admin-section-head"><h2>{en?"Weekly check-in":"گزارش هفتگی"}</h2><span className="notice">{en?"One submission every 7 days per program":"برای هر برنامه، هر ۷ روز یک گزارش"}</span></div>
@@ -93,7 +92,7 @@ export default function ClientCheckIn({ locale = "fa" }: { locale?: "fa" | "en" 
           </div>
           <div className="field">
             <label>{en?"Plan adherence (%)":"پایبندی به برنامه (درصد)"}</label>
-            <input type="number" min="0" max="100" step="1" value={adherence} onChange={e=>setAdherence(e.target.value)}/>
+            <input type="number" min="0" max="100" step="1" value={adherence} onChange={e=>setAdherence(e.target.value)} placeholder={en?"Optional":"اختیاری"}/>
           </div>
           <div className="field" style={{gridColumn:"1 / -1"}}>
             <label>{en?"Training notes":"گزارش تمرین"}</label>
