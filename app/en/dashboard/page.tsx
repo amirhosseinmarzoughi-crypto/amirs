@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/prisma";
 import SignOutButton from "@/components/auth/SignOutButton";
 import ClaimOrderForm from "@/components/claim-order-form";
+import ClientCheckIn from "@/components/client-check-in";
 import { getVerifiedClientAccount } from "@/lib/auth/client-account";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +53,8 @@ export default async function EnglishClientDashboard() {
         {!p.nutritionPlan&&!p.trainingPlan&&<p>Program details are not available yet.</p>}
       </article>)}</div>}
     </section>
+    <ClientCheckIn locale="en" />
+
     <section className="client-dashboard-section"><h2>My orders</h2>
       {orders.length===0?<div className="panel"><p>Orders submitted while signed in will appear here. You can still track other orders with the order code and phone number.</p><Link className="btn secondary dark-text" href="/en/order">Track an order</Link></div>:<div className="admin-order-list">{orders.map(o=><article className="panel admin-order" key={o.orderNumber}>
         <div className="order-result-head"><div><span className="eyebrow">{o.orderNumber}</span><h3>{o.programName}</h3></div><strong>{orderLabel[o.status]||o.status}</strong></div>
