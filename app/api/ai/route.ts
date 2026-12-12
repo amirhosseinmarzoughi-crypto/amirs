@@ -11,7 +11,9 @@ type AIEnv = {
       messages: Array<{ role: "system" | "user"; content: string }>;
       max_tokens: number;
       temperature: number;
-    }) => Promise<{ response?: string }>;
+      reasoning_effort?: "low" | "medium" | "high" | null;
+      chat_template_kwargs?: { enable_thinking?: boolean; clear_thinking?: boolean };
+    }) => Promise<{ response?: string; choices?: Array<{ message?: { content?: string | null } }> }>;
   };
   AI_CHAT_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
 };
@@ -49,8 +51,10 @@ export async function POST(req: Request) {
     if (!env.AI) return NextResponse.json({ error: "سرویس هوش مصنوعی هنوز در دسترس نیست." }, { status: 503 });
     const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
       messages: [{ role: "system", content: systemPrompt }, { role: "user", content: parsed.data.message }],
-      max_tokens: 700,
-      temperature: 0.3
+      max_tokens: 1000,
+      temperature: 0.3,
+      reasoning_effort: null,
+      chat_template_kwargs: { enable_thinking: false, clear_thinking: true }
     }) as unknown as { response?: string; choices?: Array<{ message?: { content?: string | null } }> };
     const raw = result as unknown as Record<string, unknown>;
     const choices = raw.choices as Array<{ message?: { content?: unknown } }> | undefined;
