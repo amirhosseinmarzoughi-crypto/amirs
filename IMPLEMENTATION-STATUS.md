@@ -19,16 +19,24 @@
 - Initial RSS ingestion endpoint for BBC, Guardian, Sky Sports and ScienceDaily feeds. It checks HTTPS source hosts, source publication dates, duplicate URLs and uses a server-configured AI provider to translate/summarize the supplied feed text. Successful items auto-publish without manual owner approval, capped at 20 per Tehran day and 3 per run.
 - GitHub Actions schedule calls news ingestion every three hours when `TANORA_SITE_URL` and `TANORA_CRON_SECRET` repository secrets are set. Workflow runs are serialized to avoid overlapping executions.
 
+## Manual bank-transfer order flow added
+- Added `ManualOrder` and `BankSettings` models and provisioned their PostgreSQL tables.
+- Customer can request one of four program types and choose a duration; no price is invented or published.
+- Owner dashboard can set an amount in Toman, configure the destination card and mark an order as awaiting payment.
+- Customer uses the order number plus phone number to view the amount/card details and submit the bank tracking code.
+- Payment remains unconfirmed until the owner manually approves it in the admin panel; there is no automated bank verification or online gateway.
+- The order lookup and bank instructions are live only after deployment; owner must register and then be promoted to the admin role.
+
 ## Not production-ready
-- Production PostgreSQL database and migrations are not provisioned.
-- Authentication, phone OTP, role-based client/admin access and admin CMS are not implemented.
+- Neon PostgreSQL is provisioned. The manual-order tables have been added directly; a full reviewed migration process is still needed for future schema changes.
+- Email/password registration and email OTP verification are integrated through Neon Auth. The owner account has not yet been registered/promoted to `admin`; the admin CMS remains limited to bank settings and manual order approvals.
 - Consultation form persistence requires `DATABASE_URL` and a deployed/migrated database.
 - No private object storage or authorization for progress-photo uploads/downloads. Do not collect client body photos yet.
-- No paid checkout, verified Iranian payment gateway callbacks or protected PDF delivery.
-- TANORA AI is not live until an AI provider, model and server-side credentials are configured.
-- Scheduled news will not run until the domain is deployed and GitHub secrets are configured. RSS feeds have not yet been tested from the production host; nutrition-specific and official research feeds still need to be added and verified.
+- No verified Iranian payment gateway callbacks or protected PDF delivery. Current checkout uses manual bank transfer and requires owner verification.
+- The deployed Worker AI endpoint previously passed a smoke test using Cloudflare Workers AI. Optional external provider credentials are not configured.
+- Scheduled news ingestion has succeeded on the current workers.dev host. Sources, particularly nutrition and official research feeds, still need to be expanded and validated.
 - Weekly science-article research/generation workflow (target 10 per week) is not implemented. Article pages only display records already published in the database.
-- Domain/DNS/hosting and reachability on Iranian networks are not configured or tested.
+- No paid custom domain is purchased. Deployment is configured for the free Cloudflare workers.dev hostname; the account-level subdomain rename is attempted by deployment automation and falls back to the existing suffix if Cloudflare rejects it. Reachability from Iranian networks is not tested.
 - The supplied original WebP logo is not yet committed as a binary asset. The current SVG is a recreated design direction, not a verified exact vector export.
 - The requested refund promise needs objective outcome criteria, adherence rules, exceptions and legal review before being offered as binding.
 - No prices are displayed until the owner approves them.
