@@ -56,23 +56,14 @@ export default function ClientProgressPhotos({ locale = "fa" }: { locale?: "fa" 
   async function upload() {
     if(!file || !consent) return;
     setBusy(true);setError("");setMessage("");
-    let objectKey="";
     try {
-      const startResponse=await fetch("/api/client/progress-photos",{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({action:"start",consent:true,contentType:file.type,byteSize:file.size,...(programId?{programId}:{})})
-      });
-      const start=await startResponse.json();
-      if(!startResponse.ok) throw new Error(start.error || (en?"Could not start upload.":"شروع بارگذاری ممکن نشد."));
-      objectKey=start.objectKey;
-      const putResponse=await fetch(start.uploadUrl,{method:"PUT",headers:start.headers,body:file});
-      if(!putResponse.ok) throw new Error(en?"Private storage rejected the upload.":"فضای ذخیره‌سازی بارگذاری را نپذیرفت.");
-      const completeResponse=await fetch("/api/client/progress-photos",{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({action:"complete",consent:true,objectKey,...(programId?{programId}:{})})
-      });
-      const complete=await completeResponse.json();
-      if(!completeResponse.ok) throw new Error(complete.error || (en?"Could not save photo record.":"ثبت اطلاعات عکس انجام نشد."));
+      const form = new FormData();
+      form.append("file",file);
+      form.append("consent","true");
+      if(programId) form.append("programId",programId);
+      const response=await fetch("/api/client/progress-photos",{method:"POST",body:form});
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.error || (en?"Could not upload photo.":"بارگذاری عکس انجام نشد."));
       setFile(null);
       setConsent(false);
       const input=document.getElementById("tanora-progress-photo") as HTMLInputElement|null;
@@ -81,9 +72,6 @@ export default function ClientProgressPhotos({ locale = "fa" }: { locale?: "fa" 
       await load();
     } catch(e) {
       setError(e instanceof Error?e.message:(en?"Upload failed.":"بارگذاری ناموفق بود."));
-      if(objectKey) {
-        await fetch("/api/client/progress-photos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"cancel",consent:true,objectKey})}).catch(()=>undefined);
-      }
     } finally { setBusy(false); }
   }
 
