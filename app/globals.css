@@ -55,3 +55,11 @@
 .client-plan-section h3{color:var(--forest);margin-bottom:12px}
 .client-plan-section pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:2.1;color:var(--charcoal);margin:0}
 .client-program-card .order-result-head>strong{color:var(--forest);background:#e5ebe2;padding:8px 12px;border-radius:3px;font-size:13px}
+
+/* TANORA private progress photo gallery */
+.progress-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:16px}
+.progress-photo-card{display:grid;gap:10px;min-width:0}
+.progress-photo-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#eef0e8;border:1px solid var(--line)}
+.progress-photo-card h3,.progress-photo-card p{margin:0;overflow-wrap:anywhere}
+.consent-row{display:flex;align-items:flex-start;gap:10px;grid-column:1/-1;line-height:1.9;font-size:13px;color:var(--charcoal)}
+.consent-row input{width:auto;min-width:16px;margin-top:6px;accent-color:var(--forest)}
