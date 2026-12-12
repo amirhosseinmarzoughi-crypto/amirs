@@ -7,7 +7,7 @@
 - Fonts: Peyda/Vazirmatn (Persian); Manrope/Inter (English).
 - Style: Minimal & Premium, science-based, professional, trustworthy.
 - Market/currency: Iran; Toman.
-- Domain target: tanorahealth.com.
+- Domain: no paid domain will be purchased for launch. Use the free Cloudflare workers.dev subdomain; preferred account suffix `tanora` if available.
 - Phone: 09113898183. Instagram: tanora.health. Telegram details pending.
 - Products: personalized nutrition, training, combined packages, one-to-one coaching.
 - Training: gym, home and calisthenics, beginner/intermediate/advanced.
@@ -23,5 +23,5 @@
 - Editorial: target 10 science articles per week; up to 20 translated/summarized news items per day. News should publish automatically without manual owner approval only after automated verification of the source allowlist, original URL, publication date, event date when available, and duplicate checks. Unverifiable items must be held, never fabricated; 20/day is a ceiling rather than a forced quota. Science articles require traceable references and quality checks.
 - AI assistant: requires provider API credentials in server environment; never expose API key client-side.
 - Refund intention: full refund if no change after one program period. Exact objective criteria, user adherence, check-ins and exclusions need drafting and legal review before showing as a binding guarantee.
-- Payment candidates: Zarinpal, Zibal, NextPay; no gateway selected or connected.
-- Production not ready: authentication, roles, database persistence, private image storage, scheduled news ingestion, editorial CMS, secure file delivery, payment verification, backup and deployment testing remain.
+- Payments: manual card-to-card transfer only for the initial launch. Owner enters the card number and cardholder in the admin panel, sets the amount per order, then manually approves the transfer after checking the bank account. No payment gateway or automatic verification is connected.
+- Production follow-up: owner account registration and admin promotion, client roles and dashboards, private image storage, secure file delivery, editorial CMS, backup, monitoring and Iranian network reachability testing remain. Manual card-transfer order workflow is implemented; the owner must set their bank-card details in the admin panel.
