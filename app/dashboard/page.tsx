@@ -45,15 +45,26 @@ function renderPlan(value: unknown) {
   if (typeof value === "object" && !Array.isArray(value) && value !== null && "content" in value && typeof value.content === "string") {
     return value.content;
   }
+  if (typeof value === "object" && !Array.isArray(value) && value !== null && "fileObjectKey" in value) return "";
   return JSON.stringify(value, null, 2);
 }
 
-function PlanSection({ title, value }: { title: string; value: unknown }) {
+function PlanSection({ title, value, programId, kind }: { title: string; value: unknown; programId: string; kind: "nutrition" | "training" }) {
   const content = renderPlan(value);
-  if (!content) return null;
+  const planObject = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+  const hasFile = typeof planObject.fileObjectKey === "string";
+  if (!content && !hasFile) return null;
+  const fileUrl = `/api/client/program-files?programId=${encodeURIComponent(programId)}&kind=${kind}`;
   return <section className="client-plan-section">
     <h3>{title}</h3>
-    <pre>{content}</pre>
+    {content && <pre>{content}</pre>}
+    {hasFile && <div className="client-plan-file">
+      <div className="actions">
+        <a className="text-link" href={fileUrl} target="_blank" rel="noopener noreferrer">مشاهده PDF</a>
+        <a className="text-link" href={fileUrl + "&mode=download"}>دریافت PDF</a>
+      </div>
+      <iframe title={title + " PDF"} src={fileUrl} loading="lazy" referrerPolicy="no-referrer" />
+    </div>}
   </section>;
 }
 
@@ -109,8 +120,8 @@ export default async function ClientDashboardPage() {
             <strong>{programStatusFa[program.status] || program.status}</strong>
           </div>
           <p>شروع: {dateFa(program.startsAt)} · پایان: {dateFa(program.endsAt)}</p>
-          <PlanSection title="برنامه غذایی" value={program.nutritionPlan} />
-          <PlanSection title="برنامه تمرینی" value={program.trainingPlan} />
+          <PlanSection title="برنامه غذایی" value={program.nutritionPlan} programId={program.id} kind="nutrition" />
+          <PlanSection title="برنامه تمرینی" value={program.trainingPlan} programId={program.id} kind="training" />
           {!program.nutritionPlan && !program.trainingPlan && <p>جزئیات برنامه هنوز ثبت نشده است.</p>}
         </article>)}</div>}
     </section>

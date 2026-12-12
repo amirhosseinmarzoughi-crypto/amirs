@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AdminProgramFileUpload from "@/components/admin-program-file-upload";
 import type { FormEvent } from "react";
 
 type Client = { id: string; email: string | null; fullName: string | null; phone: string | null; createdAt: string };
@@ -90,6 +91,10 @@ export default function AdminProgramManager() {
           {program.status==="ACTIVE"&&<button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>changeStatus(program,"PAUSED")}>توقف</button>}
           {["ACTIVE","PAUSED"].includes(program.status)&&<button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>changeStatus(program,"COMPLETED")}>تکمیل دوره</button>}
           {program.status!=="CANCELLED"&&<button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>changeStatus(program,"CANCELLED")}>لغو</button>}
+        </div>
+        <div className="program-file-upload-grid">
+          <AdminProgramFileUpload programId={program.id} kind="nutrition" />
+          <AdminProgramFileUpload programId={program.id} kind="training" />
         </div>
       </article>)}
     </div>
