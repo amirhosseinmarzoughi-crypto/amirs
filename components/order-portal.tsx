@@ -24,6 +24,10 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
   const en = locale === "en";
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [guardianPhone, setGuardianPhone] = useState("");
+  const [guardianConsent, setGuardianConsent] = useState(false);
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [kind, setKind] = useState("NUTRITION");
   const [duration, setDuration] = useState("1");
   const [message, setMessage] = useState("");
@@ -39,6 +43,16 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
   const [payerName, setPayerName] = useState("");
   const [trackingCode, setTrackingCode] = useState("");
   const [reportBusy, setReportBusy] = useState(false);
+  const orderAge = (() => {
+    if (!birthDate) return null;
+    const birth = new Date(birthDate + "T00:00:00");
+    if (Number.isNaN(birth.getTime())) return null;
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--;
+    return age;
+  })();
+  const needsGuardian = orderAge !== null && orderAge >= 16 && orderAge < 18;
 
   const copy = async (value: string) => {
     try {
@@ -69,7 +83,7 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
         : { NUTRITION: "برنامه غذایی شخصی", TRAINING: "برنامه تمرینی", COACHING: "مربیگری یک‌به‌یک", COMBINED: "پکیج ترکیبی" };
       const response = await fetch("/api/orders", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, programKind: kind, programName: labels[kind], durationMonths: Number(duration), message })
+        body: JSON.stringify({ name, phone, birthDate, guardianPhone, guardianConsent, privacyConsent, programKind: kind, programName: labels[kind], durationMonths: Number(duration), message })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || (en ? "Could not create the order." : "ثبت سفارش ممکن نشد."));
@@ -91,9 +105,9 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || (en ? "Could not report payment." : "ثبت اعلام واریز انجام نشد."));
-      setNotice(en ? "Transfer details submitted. Your order will be confirmed after manual review." : "اطلاعات واریز ثبت شد. پس از بررسی دستی، پرداخت تأیید می‌شود.");
       setPayerName(""); setTrackingCode("");
       await lookup(order.orderNumber, lookupPhone);
+      setNotice(en ? "Transfer details submitted. Your order will be confirmed after manual review." : "اطلاعات واریز ثبت شد. پس از بررسی دستی، پرداخت تأیید می‌شود.");
     } catch (e) {
       setError(e instanceof Error ? e.message : (en ? "Could not report payment." : "ثبت اعلام واریز ناموفق بود."));
     } finally { setReportBusy(false); }
@@ -115,9 +129,13 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
         <form className="form-grid" onSubmit={createOrder}>
           <div className="field"><label>{en ? "Full name" : "نام و نام خانوادگی"}</label><input required minLength={2} maxLength={100} value={name} onChange={e=>setName(e.target.value)} /></div>
           <div className="field"><label>{en ? "Mobile number" : "شماره تماس"}</label><input required minLength={8} maxLength={30} inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} /></div>
+          <div className="field"><label>{en ? "Date of birth" : "تاریخ تولد"}</label><input type="date" required value={birthDate} onChange={e=>setBirthDate(e.target.value)} /></div>
+          <div className="field"><label>{en ? "Parent / guardian mobile (only required for ages 16–17)" : "شماره تماس والد یا سرپرست (برای سن ۱۶ و ۱۷ سال الزامی)"}</label><input inputMode="tel" minLength={8} maxLength={30} required={needsGuardian} value={guardianPhone} onChange={e=>setGuardianPhone(e.target.value)} /></div>
+          {needsGuardian && <div className="field" style={{gridColumn:"1 / -1"}}><label><input type="checkbox" required checked={guardianConsent} onChange={e=>setGuardianConsent(e.target.checked)} /> {en ? "I confirm that my parent or guardian has approved this order." : "تأیید می‌کنم والد یا سرپرست من با ثبت این سفارش موافقت کرده است."}</label></div>}
           <div className="field"><label>{en ? "Program" : "نوع برنامه"}</label><select value={kind} onChange={e=>setKind(e.target.value)}>{kindOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
           <div className="field"><label>{en ? "Duration" : "مدت دوره"}</label><select value={duration} onChange={e=>setDuration(e.target.value)}>{durationOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
           <div className="field" style={{gridColumn:"1 / -1"}}><label>{en ? "Additional details (optional)" : "توضیحات تکمیلی (اختیاری)"}</label><textarea rows={3} maxLength={1200} value={message} onChange={e=>setMessage(e.target.value)} /></div>
+          <div className="field" style={{gridColumn:"1 / -1"}}><label><input type="checkbox" required checked={privacyConsent} onChange={e=>setPrivacyConsent(e.target.checked)} /> {en ? "I agree to the privacy policy and use of my details to process this order." : "با سیاست حریم خصوصی موافقم و اجازه می‌دهم اطلاعاتم برای پیگیری این سفارش استفاده شود."}</label></div>
           <div style={{gridColumn:"1 / -1"}}><button className="btn" type="submit" disabled={creating}>{creating ? (en ? "Submitting…" : "در حال ثبت…") : (en ? "Submit order request" : "ثبت درخواست سفارش")}</button></div>
         </form>
         {createdCode && <div className="order-code"><strong>{en ? "Your order number" : "کد سفارش تو"}</strong><div><code dir="ltr">{createdCode}</code><button className="text-link" type="button" onClick={()=>copy(createdCode)}>{en ? "Copy" : "کپی کد"}</button></div><p>{en ? "Save this code. Use it with the same mobile number to check your order." : "این کد را نگه دار. برای پیگیری سفارش، کد و همین شماره تماس را وارد کن."}</p></div>}
