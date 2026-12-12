@@ -21,9 +21,21 @@ function planText(value:unknown) {
   if(typeof value==="object"&&!Array.isArray(value)&&value!==null&&"content" in value&&typeof value.content==="string")return value.content;
   return JSON.stringify(value,null,2);
 }
-function Plan({title,value}:{title:string;value:unknown}) {
+function Plan({title,value,programId,kind}:{title:string;value:unknown;programId:string;kind:"nutrition"|"training"}) {
   const content=planText(value);
-  return content?<section className="client-plan-section"><h3>{title}</h3><pre>{content}</pre></section>:null;
+  const planObject=value&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,unknown>:{};
+  const hasFile=typeof planObject.fileObjectKey==="string";
+  if(!content&&!hasFile)return null;
+  const fileUrl=`/api/client/program-files?programId=${encodeURIComponent(programId)}&kind=${kind}`;
+  return <section className="client-plan-section"><h3>{title}</h3>{content&&<pre>{content}</pre>}
+    {hasFile&&<div className="client-plan-file">
+      <div className="actions">
+        <a className="text-link" href={fileUrl} target="_blank" rel="noopener noreferrer">View PDF</a>
+        <a className="text-link" href={fileUrl+"&mode=download"}>Download PDF</a>
+      </div>
+      <iframe title={title+" PDF"} src={fileUrl} loading="lazy" referrerPolicy="no-referrer" />
+    </div>}
+  </section>;
 }
 
 export default async function EnglishClientDashboard() {
@@ -50,7 +62,7 @@ export default async function EnglishClientDashboard() {
     <section className="client-dashboard-section"><h2>My programs</h2>
       {programs.length===0?<div className="panel"><p>No programs have been activated for this account yet.</p></div>:<div className="client-program-list">{programs.map(p=><article className="panel client-program-card" key={p.id}>
         <div className="order-result-head"><div><span className="eyebrow">{kindLabel[p.kind]||p.kind}</span><h2>{p.durationMonths} months</h2></div><strong>{statusLabel[p.status]||p.status}</strong></div>
-        <Plan title="Nutrition plan" value={p.nutritionPlan}/><Plan title="Training plan" value={p.trainingPlan}/>
+        <Plan title="Nutrition plan" value={p.nutritionPlan} programId={p.id} kind="nutrition"/><Plan title="Training plan" value={p.trainingPlan} programId={p.id} kind="training"/>
         {!p.nutritionPlan&&!p.trainingPlan&&<p>Program details are not available yet.</p>}
       </article>)}</div>}
     </section>
