@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth/server";
 import { getVerifiedClientAccount } from "@/lib/auth/client-account";
 import { prisma } from "@/lib/prisma";
+import { checkIpRateLimit } from "@/lib/request-protection";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +87,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limit = await checkIpRateLimit(request, "ORDER_CREATE_LIMITER", "weekly-check-in");
+  if (limit === "limited") return NextResponse.json({ error: "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن." }, { status: 429 });
+  if (limit === "unavailable") return NextResponse.json({ error: "سرویس ثبت گزارش موقتاً در دسترس نیست." }, { status: 503 });
+
   const account = await clientAccount();
   if (!account) return NextResponse.json({ error: "ابتدا وارد حساب تأییدشده شو." }, { status: 401 });
 
