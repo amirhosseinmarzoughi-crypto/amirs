@@ -12,9 +12,6 @@ const schema = z.object({
   trackingCode: z.string().trim().min(4).max(100)
 });
 
-function normalizePhone(value: string) {
-  return value.replace(/[^+\d]/g, "");
-}
 
 export async function POST(request: Request) {
   const limit = await checkIpRateLimit(request, "PAYMENT_REPORT_LIMITER");

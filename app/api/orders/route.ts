@@ -19,9 +19,6 @@ const schema = z.object({
   email: z.string().trim().email().max(254).optional().or(z.literal(""))
 });
 
-function normalizePhone(value: string) {
-  return value.replace(/[^+\d]/g, "");
-}
 
 function ageAt(birth: Date) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" })

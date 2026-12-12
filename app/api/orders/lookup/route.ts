@@ -4,9 +4,6 @@ import { checkIpRateLimit, normalizePhone } from "@/lib/request-protection";
 
 export const dynamic = "force-dynamic";
 
-function normalizePhone(value: string) {
-  return value.replace(/[^+\d]/g, "");
-}
 
 export async function GET(request: Request) {
   const limit = await checkIpRateLimit(request, "ORDER_LOOKUP_LIMITER");
