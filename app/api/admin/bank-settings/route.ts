@@ -31,7 +31,12 @@ export async function PUT(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "اطلاعات حساب بانکی معتبر نیست." }, { status: 400 });
 
   const data = parsed.data;
-  const cardNumber = (data.cardNumber || "").replace(/[\s-]/g, "");
+  const toAsciiDigits = (value: string) =>
+    value.replace(/[۰-۹٠-٩]/g, (digit) => {
+      const code = digit.charCodeAt(0);
+      return String(code >= 0x06f0 && code <= 0x06f9 ? code - 0x06f0 : code - 0x0660);
+    });
+  const cardNumber = toAsciiDigits(data.cardNumber || "").replace(/[\s\-‐‑‒–—\u200B-\u200D\uFEFF]/g, "");
   if (cardNumber && !/^\d{16}$/.test(cardNumber)) {
     return NextResponse.json({ error: "شماره کارت باید دقیقاً ۱۶ رقم باشد." }, { status: 400 });
   }
