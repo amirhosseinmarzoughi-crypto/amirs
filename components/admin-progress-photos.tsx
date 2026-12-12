@@ -34,7 +34,7 @@ export default function AdminProgressPhotos() {
     {photos.length===0
       ? <div className="panel"><p>عکس خصوصی ثبت‌شده‌ای وجود ندارد یا کلیدهای فضای ذخیره‌سازی هنوز تنظیم نشده‌اند.</p></div>
       : <div className="progress-photo-grid">{photos.map(photo=><article className="panel progress-photo-card" key={photo.id}>
-        <img src={photo.url} alt="عکس پیشرفت مشتری" loading="lazy"/>
+        <img src={photo.url} alt="عکس پیشرفت مشتری" loading="lazy" referrerPolicy="no-referrer"/>
         <h3>{photo.clientName}</h3>
         {photo.clientEmail&&<p>{photo.clientEmail}</p>}
         <p>{date(photo.uploadedAt)} · {(photo.byteSize/1024/1024).toFixed(1)} MB</p>
