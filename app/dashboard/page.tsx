@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import SignOutButton from "@/components/auth/SignOutButton";
 import ClaimOrderForm from "@/components/claim-order-form";
 import ClientCheckIn from "@/components/client-check-in";
+import ClientProgressPhotos from "@/components/client-progress-photos";
 import { getVerifiedClientAccount } from "@/lib/auth/client-account";
 
 export const dynamic = "force-dynamic";
@@ -115,6 +116,7 @@ export default async function ClientDashboardPage() {
     </section>
 
     <ClientCheckIn locale="fa" />
+    <ClientProgressPhotos locale="fa" />
 
     <section className="client-dashboard-section">
       <div className="admin-section-head"><h2>سفارش‌های من</h2><Link className="text-link" href="/order">ثبت درخواست جدید</Link></div>
@@ -136,7 +138,7 @@ export default async function ClientDashboardPage() {
       </div>
     </section>
 
-    <div className="band"><h2>حریم خصوصی برنامه‌ها</h2><p>اطلاعات برنامه فقط پس از ورود به همان حساب تأییدشده نمایش داده می‌شود. فایل‌های PDF و عکس تا زمان فعال‌شدن فضای خصوصی و دسترسی کنترل‌شده، در سایت بارگذاری نمی‌شوند.</p></div>
+    <div className="band"><h2>حریم خصوصی برنامه‌ها</h2><p>برنامه‌ها و عکس‌های پیشرفت فقط از طریق حساب تأییدشده قابل مشاهده‌اند. بارگذاری عکس تنها پس از تنظیم کلیدهای خصوصی ذخیره‌سازی روی Worker فعال می‌شود.</p></div>
     <div className="actions"><Link className="text-link" href="/">بازگشت به سایت</Link></div>
   </div></main>;
 }

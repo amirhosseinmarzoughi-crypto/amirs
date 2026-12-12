@@ -17,7 +17,7 @@
 - Prices: do not publish fixed prices until approved. The owner sets each manual-order price before the customer pays.
 - Coaches: no credentials displayed until verified details are provided.
 - Eligibility: 16+; ages 16–17 require guardian consent and guardian phone.
-- Progress photos: private, owner and client access only, saved for client progress history. Implement strict server authorization and private storage before accepting photos.
+- Progress photos: private, owner and client access only. Private Neon bucket `tanora-private` and account-scoped uploader/gallery are provisioned in code; Worker credentials still need to be set and a real upload/view/delete test passed before inviting customers to upload photos.
 - Body photo analysis: optional, descriptive and uncertain; not accurate measurement or diagnosis.
 - Free tools: BMR, TDEE, BMI, macros.
 - Editorial: target 10 science articles per week; up to 20 translated/summarized news items per day. News should auto-publish only after source allowlist, original URL, publication date, event date when available and duplicate checks. Unverifiable items must be held, never fabricated; 20/day is a ceiling rather than a quota. Science articles require traceable references and quality checks.
@@ -25,5 +25,5 @@
 - Refund intention: full refund if no change after one program period. Exact objective criteria, user adherence, check-ins and exclusions need drafting and legal review before showing as a binding guarantee.
 - Payments: manual card-to-card transfer for launch. Owner enters bank/card details and sets each order amount in the admin panel. Customer enters payer name and bank tracking/reference number. Owner checks the bank account and manually approves before the order is marked paid. No online payment gateway or automatic bank verification is connected.
 - Current owner actions after development: register and verify account, obtain admin role, enter card details, approve order prices and conduct one live end-to-end payment test.
-- Available now: Persian/English verified-client dashboard, account-linked orders for signed-in customers, and server-side on-screen delivery of active nutrition/training plans. Admins can create draft or active programs and manage their status.
+- Available now: Persian/English verified-client dashboard, account-linked orders, weekly check-ins (one per seven days per program), and server-side on-screen delivery of active nutrition/training plans. Admins can create/manage client programs and view weekly check-ins.
 - Still pending before full commercial operation: private object storage, protected PDF/file delivery, private progress-photo storage, weekly check-in workflow, backups, monitoring and Iranian-network reachability testing.
