@@ -30,7 +30,7 @@ export default function ClaimOrderForm({ locale = "fa" }: { locale?: "fa" | "en"
     <div className="field"><label>{en?"Order code":"کد سفارش"}</label><input required dir="ltr" value={orderNumber} onChange={e=>setOrderNumber(e.target.value.toUpperCase())} placeholder="TN-YYYYMMDD-XXXXXXXXXXXX"/></div>
     <div className="field"><label>{en?"Phone number used for the order":"شماره تماس ثبت‌شده در سفارش"}</label><input required inputMode="tel" dir="ltr" value={phone} onChange={e=>setPhone(e.target.value)}/></div>
     <div style={{gridColumn:"1 / -1"}}><button className="btn" type="submit" disabled={busy}>{busy?(en?"Linking…":"در حال اتصال…"):(en?"Link order":"اتصال سفارش به حساب")}</button></div>
-    {error&&<p className="order-error" role="alert" style={{gridColumn:"1 / -1"}}>{error}</p>}
-    {message&&<p className="order-notice" role="status" style={{gridColumn:"1 / -1"}}>{message}</p>}
+    {error&&<p className="order-error operation-toast" role="alert" style={{gridColumn:"1 / -1"}}>{error}</p>}
+    {message&&<p className="order-notice operation-toast" role="status" style={{gridColumn:"1 / -1"}}>{message}</p>}
   </form>;
 }
