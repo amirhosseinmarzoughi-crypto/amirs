@@ -7,23 +7,24 @@
 - Fonts: Peyda/Vazirmatn (Persian); Manrope/Inter (English).
 - Style: Minimal & Premium, science-based, professional, trustworthy.
 - Market/currency: Iran; Toman.
-- Launch URL: free Cloudflare workers.dev endpoint, currently https://tanora-health.amirhosseinmarzoughi.workers.dev. Preferred account suffix: tanora (only if available); no paid domain purchase for the initial launch.
+- Free launch URL after 2026-12-15 Cloudflare suffix change: https://tanora-health.tanora.workers.dev. The first immediate TLS check after the rename failed; verify the new host after redeployment before treating it as live.
+- No custom .com domain is currently owned or connected. Preferred name remains tanora-health.com if/when a domain is purchased.
 - Phone: 09113898183. Instagram: tanora.health. Telegram details pending.
 - Products: personalized nutrition, training, combined packages, one-to-one coaching.
 - Training: gym, home and calisthenics, beginner/intermediate/advanced.
 - Coaching terms: 1, 2, 3, 6, 12 months; weekly check-ins.
 - Personalization: allergies, food limitations, taste, budget and lifestyle considered.
-- Program files: view inside website and downloadable; protected delivery still needs implementation.
+- Program PDFs: protected private-object delivery route is implemented; two TEST ONLY PDFs are linked to a sample client program and are visible in the customer dashboard with View/Download actions. The customer-session click-through test still needs completion on the new hostname.
 - Prices: do not publish fixed prices until approved. The owner sets each manual-order price before the customer pays.
 - Coaches: no credentials displayed until verified details are provided.
 - Eligibility: 16+; ages 16–17 require guardian consent and guardian phone.
-- Progress photos: private, owner and client access only. Private Neon bucket `tanora-private` and account-scoped uploader/gallery are provisioned in code; Worker credentials still need to be set and a real upload/view/delete test passed before inviting customers to upload photos.
+- Progress photos: private, owner and client access only. The private bucket exists and Worker storage secrets are present; uploader/gallery code is deployed in the repository. Complete a synthetic upload/view/delete and admin-access test before inviting real clients to upload photos.
 - Body photo analysis: optional, descriptive and uncertain; not accurate measurement or diagnosis.
 - Free tools: BMR, TDEE, BMI, macros.
-- Editorial: target 10 science articles per week; up to 20 translated/summarized news items per day. News should auto-publish only after source allowlist, original URL, publication date, event date when available and duplicate checks. Unverifiable items must be held, never fabricated; 20/day is a ceiling rather than a quota. Science articles require traceable references and quality checks.
+- Editorial: target 10 science articles per week; up to 20 translated/summarized news items per day. 11 news items are currently published; the science blog has zero published articles. News should auto-publish only after source allowlist, original URL, publication date, event date when available and duplicate checks. Unverifiable items must be held, never fabricated; 20/day is a ceiling rather than a quota. Science articles require traceable references and human quality review.
 - AI assistant: Cloudflare Workers AI is the default backend; an external provider can be configured later. Never expose API keys client-side.
 - Refund intention: full refund if no change after one program period. Exact objective criteria, user adherence, check-ins and exclusions need drafting and legal review before showing as a binding guarantee.
-- Payments: manual card-to-card transfer for launch. Owner enters bank/card details and sets each order amount in the admin panel. Customer enters payer name and bank tracking/reference number. Owner checks the bank account and manually approves before the order is marked paid. No online payment gateway or automatic bank verification is connected.
-- Current owner actions after development: register and verify account, obtain admin role, enter card details, approve order prices and conduct one live end-to-end payment test.
-- Available now: Persian/English verified-client dashboard, account-linked orders, weekly check-ins (one per seven days per program), and server-side on-screen delivery of active nutrition/training plans. Admins can create/manage client programs and view weekly check-ins.
-- Still pending before full commercial operation: private object storage, protected PDF/file delivery, private progress-photo storage, weekly check-in workflow, backups, monitoring and Iranian-network reachability testing.
+- Payments: manual card-to-card transfer for launch. Owner's bank-card settings are present in the admin panel/database. Customer enters payer name and bank tracking/reference number. Owner checks the bank account and manually approves before the order is marked paid. No online payment gateway or automatic bank verification is connected.
+- The owner Neon Auth account is verified and has the admin role. No further account promotion is needed.
+- Current features: Persian/English verified-client dashboard, account-linked orders, weekly check-ins (one per seven days per program), admin program management, protected PDF route, source-attributed news and article CMS.
+- Remaining before full commercial operation: verify deployment on the new free URL; finish customer PDF click-through and synthetic private photo test; one real end-to-end payment test; publish source-backed science articles; backups, monitoring and Iranian-network reachability tests.
