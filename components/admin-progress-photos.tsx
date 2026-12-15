@@ -17,6 +17,7 @@ type Photo = {
 export default function AdminProgressPhotos() {
   const [photos,setPhotos]=useState<Photo[]>([]);
   const [error,setError]=useState("");
+  const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
 
   async function load() {
@@ -29,8 +30,9 @@ export default function AdminProgressPhotos() {
   const date=(value:string)=>new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeZone:"Asia/Tehran"}).format(new Date(value));
 
   return <section className="admin-section">
-    <div className="admin-section-head"><h2>عکس‌های پیشرفت مشتریان</h2><button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>{setBusy(true);load().catch(e=>setError(e instanceof Error?e.message:"خطا در بارگذاری.")).finally(()=>setBusy(false));}}>به‌روزرسانی</button></div>
-    {error&&<p className="order-error" role="alert">{error}</p>}
+    <div className="admin-section-head"><h2>عکس‌های پیشرفت مشتریان</h2><button className="btn secondary dark-text" type="button" disabled={busy} onClick={()=>{setBusy(true);setError("");setMessage("");load().then(()=>setMessage("فهرست عکس‌ها با موفقیت به‌روزرسانی شد.")).catch(e=>setError(e instanceof Error?e.message:"خطا در بارگذاری.")).finally(()=>setBusy(false));}}>به‌روزرسانی</button></div>
+    {error&&<p className="order-error operation-toast" role="alert">{error}</p>}
+    {message&&<p className="order-notice operation-toast" role="status">{message}</p>}
     {photos.length===0
       ? <div className="panel"><p>عکس خصوصی ثبت‌شده‌ای وجود ندارد یا کلیدهای فضای ذخیره‌سازی هنوز تنظیم نشده‌اند.</p></div>
       : <div className="progress-photo-grid">{photos.map(photo=><article className="panel progress-photo-card" key={photo.id}>

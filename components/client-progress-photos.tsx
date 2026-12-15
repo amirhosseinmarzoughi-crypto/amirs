@@ -114,8 +114,8 @@ export default function ClientProgressPhotos({ locale = "fa" }: { locale?: "fa" 
         </label>
         <div><button className="btn" type="button" disabled={busy||!file||!consent} onClick={upload}>{busy?(en?"Working…":"در حال انجام…"):(en?"Upload privately":"بارگذاری خصوصی")}</button></div>
       </div>
-      {error&&<p className="order-error" role="alert">{error}</p>}
-      {message&&<p className="order-notice" role="status">{message}</p>}
+      {error&&<p className="order-error operation-toast" role="alert">{error}</p>}
+      {message&&<p className="order-notice operation-toast" role="status">{message}</p>}
     </div>
     {photos.length===0
       ? <div className="panel"><p>{en?"No progress photos yet.":"هنوز عکسی برای پیشرفت ثبت نشده است."}</p></div>

@@ -104,8 +104,8 @@ export default function ClientCheckIn({ locale = "fa" }: { locale?: "fa" | "en" 
           </div>
           <div style={{gridColumn:"1 / -1"}}><button className="btn" type="submit" disabled={busy || !programId}>{busy?(en?"Submitting…":"در حال ثبت…"):(en?"Submit weekly report":"ثبت گزارش هفتگی")}</button></div>
         </form>
-        {error&&<p className="order-error" role="alert">{error}</p>}
-        {message&&<p className="order-notice" role="status">{message}</p>}
+        {error&&<p className="order-error operation-toast" role="alert">{error}</p>}
+        {message&&<p className="order-notice operation-toast" role="status">{message}</p>}
       </div>}
     <div className="admin-order-list">
       {programs.map(program=><article className="panel admin-order" key={program.id}>

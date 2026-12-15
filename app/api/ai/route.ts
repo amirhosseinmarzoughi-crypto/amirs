@@ -2,25 +2,64 @@ import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { z } from "zod";
 
-const schema = z.object({ message: z.string().trim().min(2).max(2000) });
-const systemPrompt = `You are TANORA's educational nutrition and fitness assistant. Answer in the user's language (Persian or English). Be evidence-aware, cautious and clear. Explain uncertainty and distinguish established evidence from preliminary findings. Do not diagnose, prescribe treatment, create unsafe crash diets, advise steroid or drug use, or give medical clearance. For injuries, disease, eating-disorder symptoms, minors' individualized diets, pregnancy, or medical conditions, recommend evaluation by an appropriately qualified clinician. For body-fat or muscle estimates from photos, state that photos cannot accurately measure body composition. Do not ask for identifying or sensitive personal information. You are educational support, not a doctor or licensed dietitian.`;
+const historyMessage = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1).max(2000)
+});
+const schema = z.object({
+  message: z.string().trim().min(2).max(2000),
+  history: z.array(historyMessage).max(10).optional().default([])
+});
 
-type AIEnv = {
-  AI?: {
-    run: (model: string, input: {
-      messages: Array<{ role: "system" | "user"; content: string }>;
-      max_tokens: number;
-      temperature: number;
-      reasoning_effort?: "low" | "medium" | "high" | null;
-      chat_template_kwargs?: { enable_thinking?: boolean; clear_thinking?: boolean };
-    }) => Promise<{ response?: string; choices?: Array<{ message?: { content?: string | null } }> }>;
-  };
-  AI_CHAT_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
+const systemPrompt = `You are TANORA's science-led nutrition, exercise and health-education assistant.
+
+LANGUAGE AND STYLE
+- Reply in the same language as the user's latest message, usually Persian or English.
+- Be direct, structured, practical and respectful. Use metric units by default.
+- Read the full conversation history and maintain context. Do not ask the user to repeat information already provided.
+- Separate established evidence, reasonable estimates and uncertainty. Never invent studies, links, citations, credentials or measurements.
+- Give a useful answer first; ask at most one focused follow-up question only when a missing fact materially changes the answer.
+
+NUTRITION AND TRAINING
+- Explain calculations and assumptions. For calorie and macro estimates, state that they are estimates and identify key variables.
+- Prefer sustainable nutrition, progressive training, recovery and realistic behavior changes.
+- Do not prescribe extreme restriction, dehydration, purging, dangerous weight-loss methods, anabolic steroids, recreational drugs or unverified supplements.
+- Do not treat photos as accurate measurements of body fat, muscle mass, health status or medical conditions.
+
+SAFETY
+- You are educational support, not a physician, registered dietitian, physiotherapist or emergency service. Do not diagnose, prescribe medication or claim medical clearance.
+- For serious symptoms, acute injury, chronic disease, eating-disorder symptoms, pregnancy, medication interactions or medical nutrition therapy, recommend an appropriately qualified clinician.
+- For users under 18, do not prescribe calorie deficits, aggressive fat-loss targets or restrictive diets; prioritize health, growth and a qualified professional with parent/guardian involvement.
+- Do not request names, addresses, passwords, payment details, identity numbers or sensitive medical records.
+
+BRAND
+- You represent TANORA: HEALTH · NUTRITION · SCIENCE. Be transparent. Do not promise guaranteed outcomes or claim a human coach has reviewed an answer unless the application confirms that.`;
+
+type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
+type AIResult = {
+  response?: string;
+  output_text?: string;
+  choices?: Array<{ message?: { content?: string | null } }>;
 };
+type AIEnv = {
+  AI?: { run: (model: string, input: {
+    messages: ChatMessage[];
+    max_tokens: number;
+    temperature: number;
+    chat_template_kwargs?: { enable_thinking?: boolean; clear_thinking?: boolean };
+  }) => Promise<AIResult> };
+  AI_CHAT_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
+  TANORA_AI_MODEL?: string;
+};
+
+function extractAnswer(result: AIResult): string | null {
+  const value = result.response ?? result.choices?.[0]?.message?.content ?? result.output_text;
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
 
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "پیام معتبر نیست." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "پیام یا تاریخچه گفت‌وگو معتبر نیست." }, { status: 400 });
 
   try {
     const env = getCloudflareContext().env as unknown as AIEnv;
@@ -30,14 +69,21 @@ export async function POST(req: Request) {
       if (!success) return NextResponse.json({ error: "تعداد درخواست‌ها زیاد است. یک دقیقه دیگر دوباره تلاش کن." }, { status: 429 });
     }
 
+    const conversation: ChatMessage[] = [
+      { role: "system", content: systemPrompt },
+      ...parsed.data.history.slice(-10).map(({ role, content }) => ({ role, content })),
+      { role: "user", content: parsed.data.message }
+    ];
+
+    // Optional OpenAI-compatible provider remains supported when an owner configures its own key.
     const base = process.env.AI_BASE_URL;
     const apiKey = process.env.AI_API_KEY;
-    const model = process.env.AI_MODEL;
-    if (base && apiKey && model) {
+    const externalModel = process.env.AI_MODEL;
+    if (base && apiKey && externalModel) {
       const response = await fetch(`${base.replace(/\/+$/, "")}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({ model, temperature: 0.3, max_tokens: 700, messages: [{ role: "system", content: systemPrompt }, { role: "user", content: parsed.data.message }] }),
+        body: JSON.stringify({ model: externalModel, temperature: 0.25, max_tokens: 900, messages: conversation }),
         cache: "no-store",
         signal: AbortSignal.timeout(30000)
       });
@@ -49,23 +95,36 @@ export async function POST(req: Request) {
     }
 
     if (!env.AI) return NextResponse.json({ error: "سرویس هوش مصنوعی هنوز در دسترس نیست." }, { status: 503 });
-    const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
-      messages: [{ role: "system", content: systemPrompt }, { role: "user", content: parsed.data.message }],
-      max_tokens: 1000,
-      temperature: 0.3,
-      reasoning_effort: null,
+
+    const preferredModel = env.TANORA_AI_MODEL || "@cf/google/gemma-4-26b-a4b-it";
+    const input = {
+      messages: conversation,
+      max_tokens: 900,
+      temperature: 0.25,
       chat_template_kwargs: { enable_thinking: false, clear_thinking: true }
-    }) as unknown as { response?: string; choices?: Array<{ message?: { content?: string | null } }> };
-    const raw = result as unknown as Record<string, unknown>;
-    const choices = raw.choices as Array<{ message?: { content?: unknown } }> | undefined;
-    const answerValue = raw.response ?? choices?.[0]?.message?.content ?? raw.output_text;
-    const answer = typeof answerValue === "string" ? answerValue : null;
-    if (!answer?.trim()) {
-      console.error("TANORA Workers AI returned no text; response keys:", Object.keys(raw));
-      return NextResponse.json({ error: "مدل پاسخ متنی برنگرداند." }, { status: 502 });
+    };
+
+    try {
+      const result = await env.AI.run(preferredModel, input);
+      const answer = extractAnswer(result);
+      if (answer) return NextResponse.json({ answer, provider: "cloudflare-workers-ai", model: preferredModel });
+      console.warn("TANORA preferred AI model returned no text; trying fallback.");
+    } catch (primaryError) {
+      console.warn("TANORA preferred AI model failed; trying fallback.", primaryError);
     }
-    return NextResponse.json({ answer: answer.trim(), provider: "cloudflare-workers-ai" });
+
+    // Keep the assistant available if the higher-capability model is temporarily unavailable.
+    const fallbackModel = "@cf/zai-org/glm-4.7-flash";
+    const fallback = await env.AI.run(fallbackModel, {
+      messages: conversation,
+      max_tokens: 800,
+      temperature: 0.25,
+      chat_template_kwargs: { enable_thinking: false, clear_thinking: true }
+    });
+    const fallbackAnswer = extractAnswer(fallback);
+    if (!fallbackAnswer) return NextResponse.json({ error: "مدل هوش مصنوعی پاسخ متنی معتبری برنگرداند." }, { status: 502 });
+    return NextResponse.json({ answer: fallbackAnswer, provider: "cloudflare-workers-ai", model: fallbackModel, fallback: true });
   } catch {
-    return NextResponse.json({ error: "ارتباط با سرویس هوش مصنوعی برقرار نشد." }, { status: 502 });
+    return NextResponse.json({ error: "ارتباط با سرویس هوش مصنوعی برقرار نشد. کمی بعد دوباره تلاش کن." }, { status: 502 });
   }
 }
