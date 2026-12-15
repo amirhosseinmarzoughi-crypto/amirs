@@ -5,12 +5,14 @@
 - Neon PostgreSQL project `tanora-health`, primary branch `br-aged-hat-bgi6418q`.
 - Cloudflare Worker: `tanora-health`.
 - On 2026-12-15, the Cloudflare account-level workers.dev suffix was changed from `amirhosseinmarzoughi` to `tanora`. The target endpoint is `https://tanora-health.tanora.workers.dev`.
-- Cloudflare warned that the old `amirhosseinmarzoughi.workers.dev` suffix immediately stops routing and the new suffix may take a few minutes to accept requests. The first immediate check of the new host returned `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`; deployment and TLS readiness still need to be verified.
+- The old `amirhosseinmarzoughi.workers.dev` suffix is retired. After deployment run [49504396188](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/49504396188) succeeded, the new host was independently verified over HTTPS on 2026-12-15 with no TLS/runtime errors.
 - Wrangler uses `workers_dev: true` and does not attempt to attach the unpurchased `tanora-health.com` custom domain.
 - GitHub Actions deploys on pushes to `main`; the deployment workflow and the scheduled-news workflow both resolve the current account workers.dev suffix dynamically.
 - Cloudflare Worker variables include the Neon storage endpoint and region. The encrypted Secret names `NEON_STORAGE_ACCESS_KEY_ID` and `NEON_STORAGE_SECRET_ACCESS_KEY` were verified present on 2026-12-15; values were not read.
 - Neon primary branch has a private `tanora-private` bucket and Object Storage is enabled.
-- Read-only database checks on 2026-12-15: bank/card settings are present; one client program, one manual order, five enabled news sources, eleven published news items, zero published science articles and zero active progress photos. No personal payment data is recorded in this document.
+- Read-only database checks on 2026-12-15: bank/card settings are present; one client program, one manual order, five enabled news sources, eleven published news items, three science-article drafts (none published) and zero active progress photos. No personal payment data is recorded in this document.
+- CI run [49504396167](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/49504396167) and deploy run [49504396188](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/49504396188) both completed successfully on 2026-12-15. Independent browser checks verified `/`, `/news`, `/tools`, `/blog` and `/auth/sign-in`; the new free URL is `https://tanora-health.tanora.workers.dev`.
+- Unauthenticated access to `/api/client/program-files` returned 401. The admin PDF upload endpoint is POST-only; an unauthenticated GET to it returned 405 as expected for the unsupported method.
 - Public smoke test on the prior hostname (before the workers.dev suffix change) checked 9 routes. All loaded without visible HTTP/runtime errors. `/blog` was empty; `/news` showed 11 items.
 - Customer dashboard test: sample combined program showed as active and both TEST ONLY PDF plans appeared with View PDF and Download PDF actions. The browser session expired before the click-through action test completed. Existing order/payment data was not modified.
 
@@ -45,11 +47,10 @@
 - Private bucket `tanora-private` is present and currently contains test-only program PDFs; no client progress photos are stored.
 
 ## Remaining before commercial launch
-- Deploy and verify the new `tanora-health.tanora.workers.dev` hostname. The first immediate SSL/TLS check after the account-level suffix change failed; do not announce the new URL as fully live until post-deploy checks pass.
-- Re-test client PDF View and Download routes after a customer session is signed in on the new hostname.
+- Re-test client PDF View and Download routes after a customer signs in again on the new hostname. The old hostname's browser session does not carry over after the account suffix rename.
 - Complete a synthetic progress-photo upload/view/delete test and confirm unauthorized users cannot access private objects and non-admins cannot access the admin gallery. Do not invite real clients to upload photos until this passes.
 - Run one real customer order and card transfer end to end. The owner must verify the bank deposit manually; do not mark as paid from a customer-submitted tracking code alone.
-- Publish the first evidence-based science articles. The blog currently has no published articles. Automated weekly research/generation and human editorial approval workflow remain pending.
+- Three bilingual science-article drafts with source links are now stored with status `DRAFT`; the first publication still requires editorial review. Automated weekly research/generation remains pending.
 - Expand verified nutrition/research news sources; five sources are currently enabled.
 - Implement a documented database backup/restore schedule, operational monitoring and Iranian-network reachability checks.
 - A custom `.com` domain is not required for the initial free workers.dev launch but is recommended for a commercial service.
