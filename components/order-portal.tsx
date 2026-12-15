@@ -70,6 +70,7 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || (en ? "Order not found." : "سفارش پیدا نشد."));
       setOrder(data.order); setBank(data.bank);
+      setNotice(en ? "Order details loaded." : "اطلاعات سفارش با موفقیت نمایش داده شد.");
     } catch (e) {
       setError(e instanceof Error ? e.message : (en ? "Lookup failed." : "بررسی سفارش ناموفق بود."));
     } finally { setLookupBusy(false); }
@@ -149,8 +150,8 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
           <div style={{gridColumn:"1 / -1"}}><button className="btn secondary dark-text" type="submit" disabled={lookupBusy}>{lookupBusy ? (en ? "Checking…" : "در حال بررسی…") : (en ? "Check order" : "بررسی سفارش")}</button></div>
         </form>
 
-        {error && <p className="order-error" role="alert">{error}</p>}
-        {notice && <p className="order-notice" role="status">{notice}</p>}
+        {error && <p className="order-error operation-toast" role="alert">{error}</p>}
+        {notice && <p className="order-notice operation-toast" role="status">{notice}</p>}
 
         {order && <div className="order-result">
           <div className="order-result-head"><div><span className="eyebrow">{en ? "ORDER" : "سفارش"}</span><h3 dir="ltr">{order.orderNumber}</h3></div><strong>{statusText[order.status]?.[locale] || order.status}</strong></div>
