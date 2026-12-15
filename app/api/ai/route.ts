@@ -140,7 +140,7 @@ export async function POST(req: Request) {
     const base = process.env.AI_BASE_URL;
     const apiKey = process.env.AI_API_KEY;
     const externalModel = process.env.AI_MODEL;
-    if (base && apiKey && externalModel) {
+    if (base && apiKey && externalModel && openAIAccessAllowed) {
       const response = await fetch(`${base.replace(/\/+$/, "")}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
