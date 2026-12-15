@@ -237,7 +237,7 @@ export default function AdminDashboard() {
         </article>)}
       </div>}
     </section>
-    {error&&<p className="order-error" role="alert">{error}</p>}
-    {message&&<p className="order-notice" role="status">{message}</p>}
+    {error&&<p className="order-error operation-toast" role="alert">{error}</p>}
+    {message&&<p className="order-notice operation-toast" role="status">{message}</p>}
   </div>;
 }
