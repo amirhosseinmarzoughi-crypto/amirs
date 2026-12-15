@@ -18,7 +18,7 @@ TANORA uses the OpenNext Cloudflare adapter to run the Next.js App Router applic
 
 - Target free public URL: https://tanora-health.tanora.workers.dev
 - On 2026-12-15, the Cloudflare account-level `workers.dev` suffix was changed from `amirhosseinmarzoughi` to `tanora` to remove the personal-name label.
-- The old `amirhosseinmarzoughi.workers.dev` suffix no longer routes to the account's Workers. Cloudflare warned that the new suffix may take a few minutes to accept requests; the new URL must pass the deployment smoke tests before being treated as fully live.
+- The old `amirhosseinmarzoughi.workers.dev` suffix is retired. The new hostname was deployed and independently verified over HTTPS on 2026-12-15.
 - Wrangler is configured with `workers_dev: true` and no custom-domain route. The project does not own or use `tanora-health.com`; no paid domain was purchased.
 - The deployment and scheduled-news workflows resolve the current account suffix from Cloudflare rather than hard-coding it.
 - A custom `.com` domain requires owning/registering that domain and adding it as an active Cloudflare zone.
@@ -61,10 +61,12 @@ Never put database URLs, API keys, or cron tokens in GitHub commits, public Wran
 The Neon project is provisioned. The primary branch includes the application schema, the `ManualOrder` and `BankSettings` tables and the private `tanora-private` object-storage bucket. The idempotent Prisma migration for the manual order and bank settings tables is stored under `prisma/migrations`.
 
 ## Latest verification — 2026-12-15
-- Before the Cloudflare suffix change, all 9 sampled public routes were live: `/`, `/programs`, `/tools`, `/consultation`, `/ai`, `/blog`, `/news`, `/order`, and `/en`.
-- The only public-page content gap found was an empty science journal (`/blog`). The news page showed 11 published items.
-- The client dashboard listed the two TEST ONLY PDFs and offered View PDF and Download PDF. The automated browser session expired before the click-through route test could be completed.
-- After the account suffix was changed to `tanora`, the first check of the new hostname returned a TLS certificate error. A fresh deployment and post-deployment smoke test are required before launch.
+- Cloudflare account suffix changed to `tanora`; the free endpoint is `https://tanora-health.tanora.workers.dev`.
+- GitHub Actions CI run [49504396167](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/49504396167) and Cloudflare deployment run [49504396188](https://github.com/amirhosseinmarzoughi-crypto/amirs/actions/runs/49504396188) both completed successfully, including TypeScript, production build, deployment, runtime secrets and configured smoke tests.
+- Independent browser verification confirmed HTTPS and correct rendering on `/`, `/news`, `/tools`, `/blog` and `/auth/sign-in`; navigation links worked and no TLS/runtime errors were observed.
+- Unauthenticated client program-file access returned 401. The admin upload route is POST-only; an unauthenticated GET returned 405 (method not allowed), not file content.
+- Five news sources are enabled and 11 news items are published. Three bilingual science-article drafts with two references each are stored as `DRAFT`; none is publicly published.
+- The sample customer dashboard lists both TEST ONLY PDFs and View/Download actions. The authenticated click-through test remains pending because the old hostname session does not carry over to the renamed host.
 
 ## Brand
 - Forest Green `#243A30`
@@ -85,7 +87,7 @@ See [TANORA-OWNER-BRIEF.md](./TANORA-OWNER-BRIEF.md) and [IMPLEMENTATION-STATUS.
 - Complete an authenticated click-through test for both client PDF View/Download actions after the customer signs in on the new hostname.
 - Run a synthetic (non-personal) progress-photo upload, view, delete and admin-gallery authorization test. Until this passes, do not invite clients to upload progress photos.
 - Run one real customer order and card-transfer test. The owner must check the actual bank account and manually approve payment; there is no payment gateway or automatic bank verification.
-- Seed, source-check and publish the first science-journal articles. The blog is currently empty; automatic weekly article production is not active.
+- Review and approve the three source-backed science-article drafts before publishing. Automated weekly article research/generation is not active.
 - Expand the verified nutrition/research news source list and monitor source quality.
 - Establish database backup/restore, operational monitoring and Iranian-network reachability checks.
 - A registered custom domain is optional for the free launch URL, but recommended before scaling a commercial business.
