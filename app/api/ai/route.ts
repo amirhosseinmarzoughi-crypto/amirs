@@ -40,6 +40,7 @@ type AIResult = {
   response?: string;
   output_text?: string;
   choices?: Array<{ message?: { content?: string | null } }>;
+  output?: Array<{ content?: Array<{ type?: string; text?: string }> }>;
 };
 type AIEnv = {
   AI?: { run: (model: string, input: {
@@ -50,11 +51,24 @@ type AIEnv = {
   }) => Promise<AIResult> };
   AI_CHAT_LIMITER?: { limit: (input: { key: string }) => Promise<{ success: boolean }> };
   TANORA_AI_MODEL?: string;
+  OPENAI_API_KEY?: string;
+  OPENAI_MODEL?: string;
+  OPENAI_ALLOWED_COUNTRIES?: string;
 };
 
 function extractAnswer(result: AIResult): string | null {
   const value = result.response ?? result.choices?.[0]?.message?.content ?? result.output_text;
   return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+
+function extractResponsesText(result: AIResult): string | null {
+  if (typeof result.output_text === "string" && result.output_text.trim()) return result.output_text.trim();
+  const chunks = result.output?.flatMap(item =>
+    item.content?.filter(part => part.type === "output_text" && typeof part.text === "string").map(part => part.text!) ?? []
+  ) ?? [];
+  const answer = chunks.join("\\n").trim();
+  return answer || null;
 }
 
 export async function POST(req: Request) {
@@ -74,6 +88,53 @@ export async function POST(req: Request) {
       ...parsed.data.history.slice(-10).map(({ role, content }) => ({ role, content })),
       { role: "user", content: parsed.data.message }
     ];
+
+
+    // The OpenAI API is offered only to visitors in explicitly supported territories.
+    // Initial allow-list: Turkey (TR). Iran and unknown locations use the local fallback.
+    const country = (req.headers.get("cf-ipcountry") || "").toUpperCase();
+    const allowedCountries = (env.OPENAI_ALLOWED_COUNTRIES || "TR")
+      .split(",")
+      .map(value => value.trim().toUpperCase())
+      .filter(Boolean);
+    const openAIAccessAllowed = country !== "" && allowedCountries.includes(country);
+
+    if (env.OPENAI_API_KEY && openAIAccessAllowed) {
+      const openAIModel = env.OPENAI_MODEL || "gpt-6.3-astra";
+      try {
+        const response = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + env.OPENAI_API_KEY
+          },
+          body: JSON.stringify({
+            model: openAIModel,
+            reasoning: { effort: "medium" },
+            max_output_tokens: 1200,
+            store: false,
+            input: conversation
+          }),
+          cache: "no-store",
+          signal: AbortSignal.timeout(45000)
+        });
+
+        if (response.ok) {
+          const result = await response.json() as AIResult;
+          const answer = extractResponsesText(result);
+          if (answer) {
+            return NextResponse.json({ answer, provider: "openai", model: openAIModel });
+          }
+          console.warn("TANORA OpenAI API returned no text; using the local model.");
+        } else {
+          const errorBody = await response.json().catch(() => null);
+          const errorCode = errorBody?.error?.code || errorBody?.error?.type || "unknown";
+          console.error("TANORA OpenAI API request failed:", response.status, errorCode);
+        }
+      } catch (openAIError) {
+        console.warn("TANORA OpenAI API request failed; using the local model.", openAIError);
+      }
+    }
 
     // Optional OpenAI-compatible provider remains supported when an owner configures its own key.
     const base = process.env.AI_BASE_URL;
