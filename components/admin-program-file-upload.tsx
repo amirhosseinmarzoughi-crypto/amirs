@@ -47,7 +47,7 @@ export default function AdminProgramFileUpload({ programId, kind }: { programId:
     <input id={inputId} type="file" accept="application/pdf,.pdf" onChange={chooseFile}/>
     <button className="btn secondary dark-text" type="button" disabled={!file||busy} onClick={upload}>{busy?"در حال بارگذاری…":"بارگذاری / جایگزینی PDF"}</button>
     {file&&<small>{file.name} · {(file.size/1024/1024).toFixed(1)} MB</small>}
-    {error&&<p className="order-error" role="alert">{error}</p>}
-    {message&&<p className="order-notice" role="status">{message}</p>}
+    {error&&<p className="order-error operation-toast" role="alert">{error}</p>}
+    {message&&<p className="order-notice operation-toast" role="status">{message}</p>}
   </div>;
 }
