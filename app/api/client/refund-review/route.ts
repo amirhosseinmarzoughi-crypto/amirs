@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-type OutcomeMetric = { key: string; label: string; unit: string };
+type OutcomeMetric = { key: string; label: string; unit: string; baselineValue: number; direction: "INCREASE" | "DECREASE" };
 
 function metricRecord(value: unknown): Record<string, number> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     const anyMetricImproved = metrics.some(metric => {
       const finalValue = finalMetricValues[metric.key];
       return metric.direction === "INCREASE"
-        ? finalValue > Number((metric as unknown as { baselineValue: number }).baselineValue)
+        ? finalValue > metric.baselineValue
         : finalValue < Number((metric as unknown as { baselineValue: number }).baselineValue);
     });
     if (anyMetricImproved) {
