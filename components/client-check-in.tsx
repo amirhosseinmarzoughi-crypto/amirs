@@ -75,6 +75,7 @@ export default function ClientCheckIn({ locale = "fa" }: { locale?: "fa" | "en" 
   useEffect(()=>{ load().catch(e=>setError(e.message || (en ? "Loading failed." : "خطا در بارگذاری."))); },[]);
 
   const activePrograms = programs.filter(p=>["ACTIVE","PAUSED"].includes(p.status));
+  const trackedPrograms = programs.filter(p=>["ACTIVE","PAUSED","COMPLETED"].includes(p.status));
   const pendingAgreements = programs.filter(p=>p.status==="DRAFT" && p.outcomeMetrics?.length && p.measurementMethod && p.reviewPeriodDays && p.minimumAdherencePercent);
   const selectedProgram = activePrograms.find(p=>p.id===programId) || activePrograms[0] || null;
 
@@ -189,12 +190,12 @@ export default function ClientCheckIn({ locale = "fa" }: { locale?: "fa" | "en" 
       </article>)}
     </div>}
 
-    {activePrograms.length===0
+    {trackedPrograms.length===0
       ? <div className="panel"><p>{pendingAgreements.length>0
         ?(en?"Accept the agreement above to activate your program and unlock weekly reporting.":"برای فعال‌شدن برنامه و دسترسی به گزارش هفتگی، توافق بالا را بپذیر.")
         :(en?"A program and its outcome agreement will appear here when prepared by TANORA.":"پس از آماده‌سازی برنامه و توافق نتیجه توسط TANORA، اطلاعات در این بخش نمایش داده می‌شود.")}</p></div>
       : <>
-        <div className="panel">
+        {activePrograms.length>0 && <div className="panel">
           <h3>{en?"Submit this week's progress":"ثبت وضعیت این هفته"}</h3>
           <form className="form-grid" onSubmit={submit}>
             <div className="field">
@@ -229,9 +230,9 @@ export default function ClientCheckIn({ locale = "fa" }: { locale?: "fa" | "en" 
             </div>
             <div style={{gridColumn:"1 / -1"}}><button className="btn" type="submit" disabled={busy||!selectedProgram}>{busy?(en?"Submitting…":"در حال ثبت…"):(en?"Submit weekly report":"ثبت گزارش هفتگی")}</button></div>
           </form>
-        </div>
+        </div>}
         <div className="admin-order-list">
-          {activePrograms.map(program=><article className="panel admin-order" key={program.id}>
+          {trackedPrograms.map(program=><article className="panel admin-order" key={program.id}>
             <h3>{(en?enKind:faKind)[program.kind]||program.kind} · {program.durationMonths} {en?"months":"ماه"}</h3>
             {program.checkIns.length===0
               ? <p>{en?"No check-ins submitted yet.":"هنوز گزارشی ثبت نشده است."}</p>
@@ -260,11 +261,6 @@ export default function ClientCheckIn({ locale = "fa" }: { locale?: "fa" | "en" 
         </div>
       </>}
 
-    {programs.filter(p=>p.status==="COMPLETED").map(program=><article className="panel" key={program.id}>
-      <h3>{(en?enKind:faKind)[program.kind]||program.kind} · {en?"Completed program":"برنامه تکمیل‌شده"}</h3>
-      <p>{en?"The outcome review can be requested after the agreed review period, subject to the check-in and adherence requirements.":"پس از پایان بازه توافق‌شده، با رعایت شرایط گزارش هفتگی و پایبندی می‌توان درخواست بازبینی نتیجه ثبت کرد."}</p>
-      <strong>{reviewStatusText(program.refundReviewStatus)}</strong>
-    </article>)}
 
     {error&&<p className="order-error operation-toast" role="alert">{error}</p>}
     {message&&<p className="order-notice operation-toast" role="status">{message}</p>}
