@@ -70,7 +70,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
-      - name: Apply Prisma migrations using the direct Neon connection
+      - name: Baseline existing Neon schema and apply Prisma migrations
         shell: bash
         run: |
           # Neon pooled and direct URLs use the same credentials; remove only
@@ -78,6 +78,48 @@ jobs:
           DIRECT_URL="${DATABASE_URL/-pooler./.}"
           echo "::add-mask::$DIRECT_URL"
           export DIRECT_URL
+
+          # Confirm that the previously provisioned schema is the one expected
+          # before recording its two historical migrations as already applied.
+          migration_history="$(node <<'NODE'
+          const { PrismaClient } = require("@prisma/client");
+          (async () => {
+            const prisma = new PrismaClient();
+            try {
+              const schema = await prisma.$queryRaw`
+                SELECT
+                  to_regclass('public."ManualOrder"') IS NOT NULL AS manual_order,
+                  to_regclass('public."BankSettings"') IS NOT NULL AS bank_settings,
+                  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='User' AND column_name='phone' AND is_nullable='YES') AS nullable_user_phone,
+                  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='User' AND column_name='authUserId') AS user_auth_id,
+                  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='ManualOrder' AND column_name='accountUserId') AS manual_order_account_user,
+                  EXISTS (SELECT 1 FROM pg_constraint WHERE conname='ManualOrder_accountUserId_fkey') AS account_user_fk,
+                  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='ManualOrder_orderNumber_key') AS order_number_index,
+                  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='ManualOrder_accountUserId_createdAt_idx') AS account_user_index
+              `;
+              if (!Object.values(schema[0]).every(Boolean)) {
+                throw new Error("Existing Neon schema does not match both previously provisioned migrations; refusing to baseline.");
+              }
+              const rows = await prisma.$queryRaw`SELECT to_regclass('public._prisma_migrations') IS NOT NULL AS present`;
+              process.stdout.write(rows[0].present ? "present" : "missing");
+            } finally {
+              await prisma.$disconnect();
+            }
+          })().catch(error => {
+            console.error(error.message || error);
+            process.exit(1);
+          });
+          NODE
+          )"
+
+          if [ "$migration_history" = "missing" ]; then
+            echo "No Prisma migration history found; baselining the two migrations already present in Neon."
+            npx prisma migrate resolve --applied 20261212120000_add_manual_orders_and_bank_settings
+            npx prisma migrate resolve --applied 20261212183000_client_accounts_and_owned_orders
+          else
+            echo "Prisma migration history already exists; leaving it unchanged."
+          fi
+
           npx prisma migrate deploy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
