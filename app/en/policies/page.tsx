@@ -19,8 +19,12 @@ export default function Page() {
           <h2>Educational tools</h2>
           <p>BMR, TDEE, BMI and any image-based body assessment are estimates for educational purposes only. They are not medical measurements, diagnoses or a substitute for individual medical advice.</p>
 
-          <h2>Refund policy</h2>
-          <p>The proposed full-refund promise for no visible change after one program period is not yet an effective guarantee. Objective outcome criteria, adherence requirements, check-ins, exceptions and applicable legal terms must be defined and reviewed before such a promise is offered.</p>
+          <h2>Refund review policy</h2>
+          <p>This is a case-by-case request review process, not a guaranteed outcome or an automatic refund.</p>
+          <p>Before a personalized program begins, its agreement must record the measurable outcome metric or metrics, baseline and target values, measurement method, review period, minimum adherence percentage and weekly check-in schedule. These criteria are set for the individual customer; no single metric or threshold applies to everyone.</p>
+          <p>After the agreed review period ends, a customer may request a review only when they have submitted the required weekly check-ins on schedule, met the minimum adherence percentage recorded in the agreement, and submitted the agreed metric measurements using the stated method. The end-of-period assessment must show no improvement in the pre-agreed metrics.</p>
+          <p>Each request is reviewed individually using the starting and ending records, weekly check-ins and available evidence of adherence to the program. Submitting a request does not mean it is approved and does not create an automatic obligation to issue a refund. TANORA will communicate the review outcome to the customer.</p>
+          <p>Requests are assessed individually against baseline and final measurements, weekly check-ins and recorded adherence. Submitting a request does not mean it is approved or create an obligation to pay a refund. The metrics, measurement method, review period, minimum adherence threshold and reporting schedule must be recorded and accepted before the program starts.</p>
 
           <h2>Editorial content</h2>
           <p>News summaries and educational articles are provided for general information. Read the original source before relying on a scientific claim. Findings from cells or animals do not establish safety or effectiveness in humans.</p>

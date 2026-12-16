@@ -70,6 +70,18 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
+      - name: Apply Prisma migrations using the direct Neon connection
+        shell: bash
+        run: |
+          # Neon pooled and direct URLs use the same credentials; remove only
+          # the hostname's -pooler marker for Prisma schema migrations.
+          DIRECT_URL="${DATABASE_URL/-pooler./.}"
+          echo "::add-mask::$DIRECT_URL"
+          export DIRECT_URL
+          npx prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
       - name: Derive stable Neon Auth cookie secret
         shell: bash
         run: |
