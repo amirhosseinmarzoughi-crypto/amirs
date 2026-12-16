@@ -49,12 +49,12 @@ export async function PATCH(request: Request) {
           metadata: { userId: program.userId, note: parsed.data.note }
         }
       });
-      return result;
+      return { ...result, reviewedAt };
     });
     return NextResponse.json({
       ok: true,
       status: updated.refundReviewStatus,
-      reviewedAt: updated.refundReviewReviewedAt.toISOString()
+      reviewedAt: updated.reviewedAt.toISOString()
     });
   } catch (error) {
     if (error instanceof Error && error.message === "REVIEW_NOT_PENDING") {
