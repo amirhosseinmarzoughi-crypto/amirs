@@ -47,13 +47,14 @@ const reviewLabel: Record<string,string> = {
 function parseMetrics(text:string):OutcomeMetric[] {
   const lines=text.split("\n").map(line=>line.trim()).filter(Boolean);
   return lines.map((line,index)=>{
-    const [label,unit,baseline,target,direction]=line.split("|").map(part=>part.trim());
+    const parts=line.split("|").map(part=>part.trim());
+    const [label,unit,baseline,target,direction]=parts;
     return {
       key:"metric_"+(index+1),
       label:label||"",
       unit:unit||"",
-      baselineValue:Number(baseline),
-      targetValue:Number(target),
+      baselineValue:baseline ? Number(baseline) : Number.NaN,
+      targetValue:target ? Number(target) : Number.NaN,
       direction:direction as "INCREASE"|"DECREASE"
     };
   });
