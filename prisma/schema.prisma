@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
@@ -191,23 +191,34 @@ model PaymentAttempt {
 }
 
 model ClientProgram {
-  id                  String        @id @default(cuid())
-  userId              String
-  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind                ProgramKind
-  status              ProgramStatus @default(DRAFT)
-  durationMonths      Int
-  startsAt            DateTime?
-  endsAt              DateTime?
-  nutritionPlan       Json?
-  trainingPlan        Json?
-  coachNotes          String?
-  createdAt           DateTime      @default(now())
-  updatedAt           DateTime      @updatedAt
-  checkIns            CheckIn[]
-  progressPhotos      ProgressPhoto[]
+  id                       String        @id @default(cuid())
+  userId                   String
+  user                     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind                     ProgramKind
+  status                   ProgramStatus @default(DRAFT)
+  durationMonths           Int
+  startsAt                 DateTime?
+  endsAt                   DateTime?
+  nutritionPlan            Json?
+  trainingPlan             Json?
+  coachNotes               String?
+  outcomeMetrics           Json?
+  measurementMethod        String?
+  reviewPeriodDays         Int?
+  minimumAdherencePercent  Int?
+  agreementAcceptedAt      DateTime?
+  refundReviewStatus       String        @default("NONE")
+  refundReviewReason       String?
+  refundReviewDecision     String?
+  refundReviewRequestedAt  DateTime?
+  refundReviewReviewedAt   DateTime?
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @updatedAt
+  checkIns                 CheckIn[]
+  progressPhotos           ProgressPhoto[]
 
   @@index([userId, status])
+  @@index([refundReviewStatus, updatedAt])
 }
 
 model CheckIn {
@@ -220,6 +231,7 @@ model CheckIn {
   weightKg        Decimal?      @db.Decimal(5, 2)
   waistCm         Decimal?      @db.Decimal(5, 2)
   adherence       Int?
+  metricValues    Json?
   trainingNotes   String?
   nutritionNotes  String?
   createdAt       DateTime      @default(now())
@@ -230,8 +242,7 @@ model CheckIn {
 
 model ProgressPhoto {
   id              String        @id @default(cuid())
-  userId          String
-  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String        @relation(fields: [userId], references: [id], onDelete: Cascade)
   programId       String?
   program         ClientProgram? @relation(fields: [programId], references: [id], onDelete: SetNull)
   objectKey       String        @unique
@@ -306,7 +317,6 @@ model Article {
   @@index([status, publishedAt])
   @@index([category, status])
 }
-
 
 model ManualOrder {
   id             String   @id @default(cuid())
