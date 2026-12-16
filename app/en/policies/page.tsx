@@ -19,8 +19,12 @@ export default function Page() {
           <h2>Educational tools</h2>
           <p>BMR, TDEE, BMI and any image-based body assessment are estimates for educational purposes only. They are not medical measurements, diagnoses or a substitute for individual medical advice.</p>
 
-          <h2>Refund policy</h2>
-          <p>The proposed full-refund promise for no visible change after one program period is not yet an effective guarantee. Objective outcome criteria, adherence requirements, check-ins, exceptions and applicable legal terms must be defined and reviewed before such a promise is offered.</p>
+          <h2>Refund review policy</h2>
+          <p>This is a case-by-case request review process, not a guaranteed outcome or an automatic refund.</p>
+          <p>Before a personalized program begins, the order agreement must record the measurable outcome metric or metrics, the measurement method, the agreed review period and the required weekly check-ins. These criteria are set for the individual order; no single outcome metric applies to every customer.</p>
+          <p>At the end of the agreed period, a customer may request a review only when they have followed the written program and instructions, submitted the agreed weekly reports and check-ins, and the final assessment shows no improvement in the metrics recorded at the start.</p>
+          <p>Each request is reviewed individually using the starting and ending records, weekly check-ins and available evidence of adherence to the program. Submitting a request does not mean it is approved and does not create an automatic obligation to issue a refund. TANORA will communicate the review outcome to the customer.</p>
+          <p>For an objective review, the metrics, measurement method, review period and check-in schedule must be recorded in writing before the program starts.</p>
 
           <h2>Editorial content</h2>
           <p>News summaries and educational articles are provided for general information. Read the original source before relying on a scientific claim. Findings from cells or animals do not establish safety or effectiveness in humans.</p>
