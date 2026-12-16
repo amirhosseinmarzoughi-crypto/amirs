@@ -26,13 +26,18 @@ export async function PATCH(request: Request) {
         select: { id: true, userId: true }
       });
       if (!program) throw new Error("REVIEW_NOT_PENDING");
-      const result = await tx.clientProgram.update({
-        where: { id: program.id },
+      const reviewedAt = new Date();
+      const changed = await tx.clientProgram.updateMany({
+        where: { id: program.id, refundReviewStatus: "REQUESTED" },
         data: {
           refundReviewStatus: parsed.data.decision,
           refundReviewDecision: parsed.data.note,
-          refundReviewReviewedAt: new Date()
-        },
+          refundReviewReviewedAt: reviewedAt
+        }
+      });
+      if (changed.count !== 1) throw new Error("REVIEW_NOT_PENDING");
+      const result = await tx.clientProgram.findUniqueOrThrow({
+        where: { id: program.id },
         select: { id: true, refundReviewStatus: true, refundReviewReviewedAt: true }
       });
       await tx.auditLog.create({
