@@ -70,38 +70,41 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
 
-      - name: Baseline existing Neon schema and apply Prisma migrations
+      - name: Verify Prisma migration and agreement schema before deployment
         shell: bash
         run: |
-          # Neon pooled and direct URLs use the same credentials; remove only
-          # the hostname's -pooler marker for Prisma schema migrations.
-          DIRECT_URL="${DATABASE_URL/-pooler./.}"
-          echo "::add-mask::$DIRECT_URL"
-          export DIRECT_URL
-
-          # Confirm that the previously provisioned schema is the one expected
-          # before recording its two historical migrations as already applied.
-          migration_history="$(node <<'NODE'
+          node <<'NODE'
           const { PrismaClient } = require("@prisma/client");
           (async () => {
             const prisma = new PrismaClient();
             try {
-              const schema = await prisma.$queryRaw`
+              const rows = await prisma.$queryRaw`
                 SELECT
-                  to_regclass('public."ManualOrder"') IS NOT NULL AS manual_order,
-                  to_regclass('public."BankSettings"') IS NOT NULL AS bank_settings,
-                  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='User' AND column_name='phone' AND is_nullable='YES') AS nullable_user_phone,
-                  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='User' AND column_name='authUserId') AS user_auth_id,
-                  EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='ManualOrder' AND column_name='accountUserId') AS manual_order_account_user,
-                  EXISTS (SELECT 1 FROM pg_constraint WHERE conname='ManualOrder_accountUserId_fkey') AS account_user_fk,
-                  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='ManualOrder_orderNumber_key') AS order_number_index,
-                  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='ManualOrder_accountUserId_createdAt_idx') AS account_user_index
+                  (SELECT COUNT(*) FROM information_schema.columns
+                    WHERE table_schema = 'public' AND (
+                      (table_name = 'ClientProgram' AND column_name IN (
+                        'outcomeMetrics','measurementMethod','reviewPeriodDays','minimumAdherencePercent',
+                        'agreementAcceptedAt','refundReviewStatus','refundReviewReason','refundReviewDecision',
+                        'refundReviewRequestedAt','refundReviewReviewedAt'
+                      )) OR (table_name = 'CheckIn' AND column_name = 'metricValues')
+                    ))::int AS agreement_columns,
+                  EXISTS (
+                    SELECT 1 FROM "_prisma_migrations"
+                    WHERE migration_name = '20261216110000_program_outcome_agreements'
+                      AND checksum = '601193cfa3f01a2ec461e2fc6cb416a70ec39bfa4fa8022cd6d3658bdf4c8590'
+                      AND finished_at IS NOT NULL AND rolled_back_at IS NULL
+                  ) AS migration_applied,
+                  EXISTS (
+                    SELECT 1 FROM pg_indexes
+                    WHERE schemaname = 'public'
+                      AND indexname = 'ClientProgram_refundReviewStatus_updatedAt_idx'
+                  ) AS review_index
               `;
-              if (!Object.values(schema[0]).every(Boolean)) {
-                throw new Error("Existing Neon schema does not match both previously provisioned migrations; refusing to baseline.");
+              const state = rows[0];
+              if (Number(state.agreement_columns) !== 11 || !state.migration_applied || !state.review_index) {
+                throw new Error("Required TANORA outcome agreement migration is missing or incomplete; refusing to deploy.");
               }
-              const rows = await prisma.$queryRaw`SELECT to_regclass('public._prisma_migrations') IS NOT NULL AS present`;
-              process.stdout.write(rows[0].present ? "present" : "missing");
+              console.log("Verified: Prisma outcome agreement migration, all 11 columns and review index are present.");
             } finally {
               await prisma.$disconnect();
             }
@@ -110,20 +113,8 @@ jobs:
             process.exit(1);
           });
           NODE
-          )"
-
-          if [ "$migration_history" = "missing" ]; then
-            echo "No Prisma migration history found; baselining the two migrations already present in Neon."
-            npx prisma migrate resolve --applied 20261212120000_add_manual_orders_and_bank_settings
-            npx prisma migrate resolve --applied 20261212183000_client_accounts_and_owned_orders
-          else
-            echo "Prisma migration history already exists; leaving it unchanged."
-          fi
-
-          npx prisma migrate deploy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-
       - name: Derive stable Neon Auth cookie secret
         shell: bash
         run: |
