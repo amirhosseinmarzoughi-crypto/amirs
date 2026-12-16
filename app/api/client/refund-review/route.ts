@@ -98,6 +98,23 @@ export async function POST(request: Request) {
       }
     }
 
+    const finalReport = checkIns[checkIns.length - 1];
+    const finalMetricValues = metricRecord(finalReport?.metricValues);
+    if (!finalMetricValues || metrics.some(metric => typeof finalMetricValues[metric.key] !== "number")) {
+      return NextResponse.json({ error: "اندازه‌گیری نهایی همه شاخص‌های توافق‌شده ثبت نشده است." }, { status: 409 });
+    }
+    const anyMetricImproved = metrics.some(metric => {
+      const finalValue = finalMetricValues[metric.key];
+      return metric.direction === "INCREASE"
+        ? finalValue > Number((metric as unknown as { baselineValue: number }).baselineValue)
+        : finalValue < Number((metric as unknown as { baselineValue: number }).baselineValue);
+    });
+    if (anyMetricImproved) {
+      return NextResponse.json({
+        error: "در مقادیر پایان دوره، دست‌کم یکی از شاخص‌های توافق‌شده بهبود نشان می‌دهد؛ بنابراین شرط نبود بهبود برای ثبت این درخواست برقرار نیست."
+      }, { status: 409 });
+    }
+
     const created = await prisma.$transaction(async tx => {
       const updated = await tx.clientProgram.updateMany({
         where: { id: program.id, userId: account.id, refundReviewStatus: "NONE" },
