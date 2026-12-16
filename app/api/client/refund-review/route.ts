@@ -107,7 +107,7 @@ export async function POST(request: Request) {
       const finalValue = finalMetricValues[metric.key];
       return metric.direction === "INCREASE"
         ? finalValue > metric.baselineValue
-        : finalValue < Number((metric as unknown as { baselineValue: number }).baselineValue);
+        : finalValue < metric.baselineValue;
     });
     if (anyMetricImproved) {
       return NextResponse.json({
