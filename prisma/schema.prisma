@@ -242,7 +242,7 @@ model CheckIn {
 
 model ProgressPhoto {
   id              String        @id @default(cuid())
-  userId          String        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String
   programId       String?
   program         ClientProgram? @relation(fields: [programId], references: [id], onDelete: SetNull)
   objectKey       String        @unique
