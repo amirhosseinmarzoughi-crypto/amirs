@@ -76,3 +76,35 @@
 /* Confirmation feedback stays visible without interrupting the current workflow. */
 .operation-toast{position:fixed;top:88px;left:50%;transform:translateX(-50%);z-index:1000;width:min(680px,calc(100vw - 32px));max-height:30vh;overflow:auto;box-shadow:0 10px 35px rgba(20,30,24,.18);pointer-events:none}
 @media(max-width:600px){.operation-toast{top:76px;width:calc(100vw - 24px)}}
+
+
+/* TANORA storefront */
+.shop-page{padding-top:52px}
+.shop-hero{padding:34px 0 38px;border-bottom:1px solid var(--line)}
+.shop-hero h1{margin:12px 0;font-size:clamp(34px,5vw,54px);color:var(--forest)}
+.shop-hero p{max-width:850px;line-height:2.1;color:var(--muted);font-size:16px}
+.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0 58px}
+.shop-card{background:#fffdf8;border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;min-height:270px}
+.shop-card h2{margin:12px 0;color:var(--forest);font-size:23px}
+.shop-card p{color:var(--muted);line-height:2}
+.shop-card .actions{margin-top:auto}
+.shop-book-feature{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:42px;align-items:center;padding:32px;background:#e7eae0;border:1px solid #d8ded3;margin:30px 0}
+.book-cover{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;aspect-ratio:3/4;width:100%;max-width:330px;margin:auto;padding:24px;background:radial-gradient(circle at 50% 36%,#3a5547,#243a30 62%);color:var(--ivory);box-shadow:16px 18px 30px rgba(26,43,34,.18)}
+.book-cover:before,.book-cover:after{content:"";position:absolute;border:1px solid rgba(169,184,168,.42);border-radius:50%;z-index:-1}
+.book-cover:before{width:88%;aspect-ratio:1}
+.book-cover:after{width:116%;aspect-ratio:1;left:-42%;bottom:-45%;border-color:rgba(182,138,99,.35)}
+.book-cover img{width:54%;height:auto;max-height:48%;object-fit:contain;mix-blend-mode:screen;border:1px solid rgba(242,239,230,.16)}
+.book-cover strong{font-size:clamp(19px,2.2vw,26px);line-height:1.7;color:var(--ivory)}
+.book-cover span{color:#c5d0c3;font-size:13px;line-height:1.8}
+.book-cover small{font:10px Manrope,sans-serif;letter-spacing:2px;color:var(--bronze);margin-top:6px}
+.shop-book-copy h2{font-size:clamp(27px,3.3vw,38px);color:var(--forest);margin:14px 0}
+.shop-book-copy p{line-height:2.1;color:#56635a}
+.book-facts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.book-facts span{border:1px solid #c7d0c4;padding:8px 12px;font-size:13px;color:var(--forest);background:rgba(255,255,255,.45)}
+.shop-chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:22px 0}
+.shop-chapter{display:flex;gap:10px;align-items:flex-start;line-height:1.9;color:var(--charcoal);font-size:14px}
+.shop-chapter b{font:700 11px Manrope,sans-serif;color:var(--bronze);padding-top:3px}
+.shop-note{padding:18px 20px;border-right:3px solid var(--bronze);background:#fffdf8;color:var(--muted);font-size:13px;line-height:2}
+.shop-end{padding:32px 0 65px}
+.shop-end h2{color:var(--forest)}
+@media(max-width:760px){.shop-book-feature{grid-template-columns:1fr;padding:22px;gap:28px}.shop-grid{grid-template-columns:1fr}.shop-chapters{grid-template-columns:1fr}.shop-page{padding-top:30px}}

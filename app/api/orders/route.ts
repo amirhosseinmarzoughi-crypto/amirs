@@ -14,7 +14,7 @@ const schema = z.object({
   guardianConsent: z.boolean().optional(),
   privacyConsent: z.literal(true),
   programName: z.string().trim().min(2).max(120),
-  programKind: z.enum(["NUTRITION", "TRAINING", "COACHING", "COMBINED"]),
+  programKind: z.enum(["NUTRITION", "TRAINING", "COACHING", "COMBINED", "BOOK"]),
   durationMonths: z.number().int().min(1).max(12).optional().nullable(),
   message: z.string().trim().max(1200).optional().or(z.literal("")),
   email: z.string().trim().email().max(254).optional().or(z.literal(""))

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 type Locale = "fa" | "en";
@@ -29,6 +29,15 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
   const [guardianConsent, setGuardianConsent] = useState(false);
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [kind, setKind] = useState("NUTRITION");
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("product")?.toLowerCase();
+    const kinds: Record<string, string> = { nutrition: "NUTRITION", training: "TRAINING", coaching: "COACHING", combined: "COMBINED", book: "BOOK" };
+    const selected = requested ? kinds[requested] : undefined;
+    if (selected) {
+      setKind(selected);
+      if (selected === "BOOK") setMessage(en ? "درخواست نسخه PDF فارسی کتاب راهنمای کامل تغذیه TANORA" : "Request for the Persian PDF edition of the TANORA Complete Nutrition Guide");
+    }
+  }, [en]);
   const [duration, setDuration] = useState("1");
   const [message, setMessage] = useState("");
   const [creating, setCreating] = useState(false);
@@ -80,11 +89,11 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
     event.preventDefault(); setError(""); setNotice(""); setCreating(true);
     try {
       const labels: Record<string, string> = en
-        ? { NUTRITION: "Personal nutrition plan", TRAINING: "Training plan", COACHING: "One-to-one coaching", COMBINED: "Combined plan" }
-        : { NUTRITION: "برنامه غذایی شخصی", TRAINING: "برنامه تمرینی", COACHING: "مربیگری یک‌به‌یک", COMBINED: "پکیج ترکیبی" };
+        ? { NUTRITION: "Personal nutrition plan", TRAINING: "Training plan", COACHING: "One-to-one coaching", COMBINED: "Combined plan", BOOK: "TANORA Complete Nutrition Guide — Persian PDF" }
+        : { NUTRITION: "برنامه غذایی شخصی", TRAINING: "برنامه تمرینی", COACHING: "مربیگری یک‌به‌یک", COMBINED: "پکیج ترکیبی", BOOK: "کتاب راهنمای کامل تغذیه — نسخه PDF فارسی" };
       const response = await fetch("/api/orders", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, birthDate, guardianPhone, guardianConsent, privacyConsent, programKind: kind, programName: labels[kind], durationMonths: Number(duration), message })
+        body: JSON.stringify({ name, phone, birthDate, guardianPhone, guardianConsent, privacyConsent, programKind: kind, programName: labels[kind], durationMonths: kind === "BOOK" ? null : Number(duration), message })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || (en ? "Could not create the order." : "ثبت سفارش ممکن نشد."));
@@ -115,18 +124,18 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
   };
 
   const kindOptions = en
-    ? [["NUTRITION", "Nutrition plan"], ["TRAINING", "Training plan"], ["COACHING", "One-to-one coaching"], ["COMBINED", "Combined plan"]]
-    : [["NUTRITION", "برنامه غذایی"], ["TRAINING", "برنامه تمرینی"], ["COACHING", "مربیگری یک‌به‌یک"], ["COMBINED", "برنامه ترکیبی"]];
+    ? [["NUTRITION", "Nutrition plan"], ["TRAINING", "Training plan"], ["COACHING", "One-to-one coaching"], ["COMBINED", "Combined plan"], ["BOOK", "TANORA nutrition guide (PDF)"]]
+    : [["NUTRITION", "برنامه غذایی"], ["TRAINING", "برنامه تمرینی"], ["COACHING", "مربیگری یک‌به‌یک"], ["COMBINED", "برنامه ترکیبی"], ["BOOK", "کتاب راهنمای کامل تغذیه (PDF)"]];
   const durationOptions = [["1", en ? "1 month" : "۱ ماه"], ["2", en ? "2 months" : "۲ ماه"], ["3", en ? "3 months" : "۳ ماه"], ["6", en ? "6 months" : "۶ ماه"], ["12", en ? "12 months" : "۱۲ ماه"]];
 
   return <main className="page" dir={en ? "ltr" : "rtl"}>
     <div className="container">
       <span className="eyebrow">TANORA / ORDER PORTAL</span>
-      <h1>{en ? "Request a personalized program." : "درخواست سفارش برنامه"}</h1>
-      <p>{en ? "Submit your request first. After reviewing it, the TANORA team will set the price and display bank-transfer details here. Your order is confirmed only after the owner verifies the transfer." : "ابتدا درخواستت را ثبت کن. پس از بررسی، مبلغ و شماره کارت در همین صفحه نمایش داده می‌شود. سفارش فقط بعد از بررسی و تأیید واریز توسط مدیریت قطعی خواهد شد."}</p>
+      <h1>{kind === "BOOK" ? (en ? "Request the TANORA nutrition guide." : "درخواست خرید کتاب راهنمای کامل تغذیه") : (en ? "Request a personalized program." : "درخواست سفارش برنامه")}</h1>
+      <p>{kind === "BOOK" ? (en ? "Request the 114-page Persian PDF guide. Order details and delivery arrangements will be shared after review; no price is shown on the website." : "درخواست نسخه PDF فارسی کتاب ۱۱۴ صفحه‌ای را ثبت کن. جزئیات سفارش و نحوه تحویل پس از بررسی اعلام می‌شود؛ در سایت قیمتی نمایش داده نمی‌شود.") : (en ? "Submit your request first. After reviewing it, the TANORA team will set the price and display bank-transfer details here. Your order is confirmed only after the owner verifies the transfer." : "ابتدا درخواستت را ثبت کن. پس از بررسی، مبلغ و شماره کارت در همین صفحه نمایش داده می‌شود. سفارش فقط بعد از بررسی و تأیید واریز توسط مدیریت قطعی خواهد شد.")}</p>
 
       <section className="panel order-panel">
-        <h2>{en ? "1. New order request" : "۱. ثبت درخواست جدید"}</h2>
+        <h2>{kind === "BOOK" ? (en ? "1. Book request" : "۱. درخواست کتاب") : (en ? "1. New order request" : "۱. ثبت درخواست جدید")}</h2>
         <form className="form-grid" onSubmit={createOrder}>
           <div className="field"><label>{en ? "Full name" : "نام و نام خانوادگی"}</label><input required minLength={2} maxLength={100} value={name} onChange={e=>setName(e.target.value)} /></div>
           <div className="field"><label>{en ? "Mobile number" : "شماره تماس"}</label><input required minLength={8} maxLength={30} inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} /></div>
@@ -134,10 +143,10 @@ export function OrderPortal({ locale = "fa" }: { locale?: Locale }) {
           <div className="field"><label>{en ? "Parent / guardian mobile (only required for ages 16–17)" : "شماره تماس والد یا سرپرست (برای سن ۱۶ و ۱۷ سال الزامی)"}</label><input inputMode="tel" minLength={8} maxLength={30} required={needsGuardian} value={guardianPhone} onChange={e=>setGuardianPhone(e.target.value)} /></div>
           {needsGuardian && <div className="field" style={{gridColumn:"1 / -1"}}><label><input type="checkbox" required checked={guardianConsent} onChange={e=>setGuardianConsent(e.target.checked)} /> {en ? "I confirm that my parent or guardian has approved this order." : "تأیید می‌کنم والد یا سرپرست من با ثبت این سفارش موافقت کرده است."}</label></div>}
           <div className="field"><label>{en ? "Program" : "نوع برنامه"}</label><select value={kind} onChange={e=>setKind(e.target.value)}>{kindOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
-          <div className="field"><label>{en ? "Duration" : "مدت دوره"}</label><select value={duration} onChange={e=>setDuration(e.target.value)}>{durationOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
+          {kind !== "BOOK" && <div className="field"><label>{en ? "Duration" : "مدت دوره"}</label><select value={duration} onChange={e=>setDuration(e.target.value)}>{durationOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>}
           <div className="field" style={{gridColumn:"1 / -1"}}><label>{en ? "Additional details (optional)" : "توضیحات تکمیلی (اختیاری)"}</label><textarea rows={3} maxLength={1200} value={message} onChange={e=>setMessage(e.target.value)} /></div>
           <div className="field" style={{gridColumn:"1 / -1"}}><label><input type="checkbox" required checked={privacyConsent} onChange={e=>setPrivacyConsent(e.target.checked)} /> {en ? "I agree to the privacy policy and use of my details to process this order." : "با سیاست حریم خصوصی موافقم و اجازه می‌دهم اطلاعاتم برای پیگیری این سفارش استفاده شود."}</label></div>
-          <div style={{gridColumn:"1 / -1"}}><button className="btn" type="submit" disabled={creating}>{creating ? (en ? "Submitting…" : "در حال ثبت…") : (en ? "Submit order request" : "ثبت درخواست سفارش")}</button></div>
+          <div style={{gridColumn:"1 / -1"}}><button className="btn" type="submit" disabled={creating}>{creating ? (en ? "Submitting…" : "در حال ثبت…") : (en ? (kind === "BOOK" ? "Request the book" : "Submit order request") : (kind === "BOOK" ? "ثبت درخواست خرید کتاب" : "ثبت درخواست سفارش"))}</button></div>
         </form>
         {createdCode && <div className="order-code"><strong>{en ? "Your order number" : "کد سفارش تو"}</strong><div><code dir="ltr">{createdCode}</code><button className="text-link" type="button" onClick={()=>copy(createdCode)}>{en ? "Copy" : "کپی کد"}</button></div><p>{en ? "Save this code. Use it with the same mobile number to check your order." : "این کد را نگه دار. برای پیگیری سفارش، کد و همین شماره تماس را وارد کن."}</p></div>}
       </section>
