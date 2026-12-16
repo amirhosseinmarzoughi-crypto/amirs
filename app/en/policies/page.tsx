@@ -21,7 +21,7 @@ export default function Page() {
 
           <h2>Refund review policy</h2>
           <p>This is a case-by-case request review process, not a guaranteed outcome or an automatic refund.</p>
-          <p>Before a personalized program begins, the order agreement must record the measurable outcome metric or metrics, the measurement method, the agreed review period and the required weekly check-ins. These criteria are set for the individual order; no single outcome metric applies to every customer.</p>
+          <p>Before a personalized program begins, its agreement must record the measurable outcome metric or metrics, baseline and target values, measurement method, review period, minimum adherence percentage and weekly check-in schedule. These criteria are set for the individual customer; no single metric or threshold applies to everyone.</p>
           <p>At the end of the agreed period, a customer may request a review only when they have followed the written program and instructions, submitted the agreed weekly reports and check-ins, and the final assessment shows no improvement in the metrics recorded at the start.</p>
           <p>Each request is reviewed individually using the starting and ending records, weekly check-ins and available evidence of adherence to the program. Submitting a request does not mean it is approved and does not create an automatic obligation to issue a refund. TANORA will communicate the review outcome to the customer.</p>
           <p>For an objective review, the metrics, measurement method, review period and check-in schedule must be recorded in writing before the program starts.</p>
